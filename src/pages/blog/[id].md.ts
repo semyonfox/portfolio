@@ -1,16 +1,14 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await getCollection('blog');
   return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
 };
 
-export const GET: APIRoute = async ({ props }) => {
-  const post = props.post as Awaited<
-    ReturnType<typeof getCollection<'blog'>>
-  >[number];
-
+export const GET: APIRoute<{ post: CollectionEntry<'blog'> }> = async ({
+  props: { post },
+}) => {
   const fm = [
     '---',
     `title: ${JSON.stringify(post.data.title)}`,
