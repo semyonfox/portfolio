@@ -13,7 +13,7 @@ tags:
     'Docker',
   ]
 category: 'academic'
-image: '/projects/oghma-notes.webp'
+image: '../../assets/projects/oghma-notes.webp'
 spotlight: true
 featured: true
 live: 'https://oghmanotes.ie'

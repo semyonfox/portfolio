@@ -354,8 +354,8 @@ const navLinks = [
       });
 
       document.addEventListener('submit', async (e) => {
-        const form = e.target as HTMLFormElement | null;
-        if (form?.id !== 'contact-form') return;
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || form.id !== 'contact-form') return;
         e.preventDefault();
         if (form.getAttribute('aria-busy') === 'true') return;
 

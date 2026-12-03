@@ -1,35 +1,51 @@
-# Semyon Fox — Portfolio
+# Semyon Fox portfolio
 
-Source for [semyon.ie](https://semyon.ie): selected software projects, technical writing, experiments and CV.
+Source for [semyon.ie](https://semyon.ie): my projects, writing, games and CV.
 
 [Portfolio](https://semyon.ie) · [Projects](https://semyon.ie/projects) · [CV](https://semyon.ie/cv) · [Download CV (PDF)](https://semyon.ie/cv.pdf) · [LinkedIn](https://www.linkedin.com/in/semyon-fox-968685249/) · [Email](mailto:hello@semyon.ie)
 
-## Highlights
-
-- Project case studies and technical writing across backend systems, data pipelines, infrastructure and developer tooling.
-- Interactive experiments and games alongside the main portfolio content.
-- A public Rust/Axum chat API used by the site assistant.
-- Built with Astro, TypeScript, Preact and Tailwind CSS.
-- Containerized deployment configuration using nginx, Docker Compose, Cloudflare Tunnel and Jenkins automation.
+The site is prerendered Astro with Preact and Tailwind CSS. The site assistant and contact form talk to a small Rust/Axum API in `api/`. nginx serves the built site and proxies `/api` to that service, and Jenkins deploys both to my home server.
 
 ## Repository map
 
-| Path | Purpose |
-| --- | --- |
-| `src/content/` | projects, blog posts and game content |
-| `src/` | Astro/Preact site and API code |
-| `public/` | static assets, CV source and generated PDF |
-| `docker-compose.yml` | container topology |
-| `Jenkinsfile` | build and deployment pipeline |
-| `docs/` | operational and content-maintenance documentation |
+| Path                 | Purpose                                                       |
+| -------------------- | ------------------------------------------------------------- |
+| `src/content/`       | projects, blog posts and games                                |
+| `src/`               | Astro pages, components and the markdown endpoints for agents |
+| `api/`               | chat and contact API, with its OpenAPI schema                 |
+| `public/`            | static assets, game builds, the CV PDF and its LaTeX source   |
+| `tests/`             | Node tests for the chat request and telemetry clients         |
+| `Dockerfile`         | site image: Vite+ build, then nginx                           |
+| `docker-compose.yml` | standalone stack with its own Cloudflare tunnel               |
+| `Jenkinsfile`        | copy of the production pipeline                               |
+| `docs/`              | maintainer docs, see [docs/README.md](./docs/README.md)       |
 
 ## Local development
 
-This repository uses Vite+ for its development workflow.
+The repo uses Vite+ (`vp`) on top of pnpm. `pnpm-lock.yaml` is the lockfile.
 
 ```bash
 vp install
 vp run dev
 ```
 
-For project checks and deployment details, start with [docs/README.md](./docs/README.md). Keep credentials in untracked environment files; see the repository guidance before configuring local services.
+Before pushing, run:
+
+```bash
+vp run check   # vp check (format, lint, types), astro check and tsc
+vp run test
+vp run build
+cargo test --manifest-path api/Cargo.toml   # if you touched api/
+```
+
+GitHub CI runs the same frontend checks and the Rust tests, skipping whichever side a pull request does not touch.
+
+To upgrade Vite+, run `vp upgrade` and then `vp migrate` at the root, review `pnpm-workspace.yaml`, `vite.config.ts` and the lockfile, and rerun the checks above.
+
+## Deployment
+
+Pushing to `main` starts the `portfolio` Jenkins job. It waits for GitHub CI, builds both images, smoke-tests them on a throwaway network, then swaps them into the live stack and checks `https://semyon.ie/` and `/api/chat/health`. If any check fails it rolls back to the previous images.
+
+Production runs from `~/server-stacks/portfolio/stack.yaml` behind the shared ingress tunnel, and Jenkins loads its pipeline from `~/server-stacks/jenkins/portfolio/Jenkinsfile`. The `Jenkinsfile` and `docker-compose.yml` here are copies for reference and standalone use, so change the server-stacks versions first.
+
+Credentials never go in this repo. See [docs/operations/secrets.md](./docs/operations/secrets.md).

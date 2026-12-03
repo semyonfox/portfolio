@@ -6,6 +6,6 @@ github: 'https://github.com/semyonfox/network-rush'
 embed: '/games/network-rush/'
 displayWidth: 960
 displayHeight: 600
-thumbnail: '/games/network-rush/thumbnail.png'
+thumbnail: '/game-thumbnails/network-rush.webp'
 order: 0
 ---

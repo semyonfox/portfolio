@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -85,11 +86,13 @@ const hasDetails = (project.body ?? '').trim().length > 0;
     </div>
 
     {project.data.image && (
-      <img
+      <Image
         src={project.data.image}
         alt={`${project.data.title} project screenshot`}
-        width="1280"
-        height="800"
+        widths={[480, 720, 1080, 1440]}
+        sizes="(min-width: 768px) 720px, 100vw"
+        loading="eager"
+        fetchpriority="high"
         class="w-full h-auto rounded-bento border border-border mb-9"
       />
     )}

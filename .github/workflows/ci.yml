@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Set up Vite+
         uses: voidzero-dev/setup-vp@v1
         with:
@@ -30,6 +30,10 @@ jobs:
           run-install: false
       - name: Install dependencies
         run: vp install --frozen-lockfile
+      - name: Check
+        run: vp run check
+      - name: Test
+        run: vp run test
       - name: Build
         run: vp run build
 
@@ -43,7 +47,7 @@ jobs:
         working-directory: api
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Cache cargo artifacts
@@ -63,7 +67,7 @@ jobs:
       rust_api: ${{ steps.changes.outputs.rust_api }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - name: Select checks
@@ -93,7 +97,7 @@ jobs:
                 } else if (path.startsWith('api/')) {
                   selected.rust_api = true;
                 } else if (/^(src|public|data)\//.test(path) ||
-                           ['astro.config.mjs', 'tailwind.config.mjs', 'tsconfig.json', 'vite.config.ts'].includes(path)) {
+                           ['astro.config.mjs', 'tsconfig.json', 'vite.config.ts'].includes(path)) {
                   selected.frontend = true;
                 } else if (!['README.md', 'LICENSE'].includes(path)) {
                   // shared tooling, workflow changes and unknown paths keep full coverage
