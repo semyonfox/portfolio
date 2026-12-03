@@ -1,105 +1,76 @@
 # Secrets runbook
 
-The `portfolio` repository must not contain live credentials. Example files
-document variable names only; ignored environment files hold local values.
+This repository holds no live credentials. Example files list variable names
+with inert values, and ignored environment files hold real ones.
 
-## Sources of truth
+## Where the values live
 
-| Copy                       | Base directory                             | Purpose                             |
-| -------------------------- | ------------------------------------------ | ----------------------------------- |
-| Working checkout           | `/home/semyon/code/personal/server-stacks` | Edit and review stack configuration |
-| Live deployment            | `/home/semyon/server-stacks`               | Files consumed by deployed services |
-| Bitwarden Password Manager | `server-stacks / ...` secure notes         | Encrypted recovery copy             |
+| Copy                       | Location                           | Purpose                        |
+| -------------------------- | ---------------------------------- | ------------------------------ |
+| Live deployment            | `/home/semyon/server-stacks`       | files the deployed stack reads |
+| Bitwarden Password Manager | `server-stacks / ...` secure notes | encrypted recovery copy        |
 
-Each stack directory contains these files:
+`~/server-stacks` is a Git repository, but its env files are ignored there too.
 
-| Relative path               | Contents                            |
-| --------------------------- | ----------------------------------- |
-| `portfolio/stack.env`       | Portfolio runtime and tunnel values |
-| `jenkins/env/portfolio.env` | Jenkins deployment values           |
-
-Canonical handling instructions live in
-`server-stacks/docs/security/SECRETS.md`. Follow that document when the two
-runbooks differ.
+| Relative path               | Contents                      |
+| --------------------------- | ----------------------------- |
+| `portfolio/stack.env`       | chat API and contact settings |
+| `jenkins/env/portfolio.env` | Jenkins deployment values     |
 
 ## Local development
 
-Create ignored files from the examples in this repository:
+Create ignored files from the examples:
 
 ```bash
 cp .env.example .env
 cp api/.env.example api/.env
 ```
 
-Replace only the placeholders required for the process you are running. Keep
-`ANALYTICS_SALT` stable and secret in production; development may use the API's
-per-process fallback.
+Fill in only what the process you are running needs. The chat API needs
+`OPENROUTER_API_KEY`. The rest have defaults or switch a feature off when unset.
 
-The contact form uses Cloudflare Email Service through the REST API. Set
-`CLOUDFLARE_ACCOUNT_ID`, a narrowly scoped `CLOUDFLARE_EMAIL_API_TOKEN` with
-Email Sending permission, and `CONTACT_TO_EMAIL` to the exact verified
-destination address in the Cloudflare account. `CONTACT_FROM_EMAIL` defaults to
-`contact@semyon.ie`; its domain must be onboarded for Email Sending. Keeping the
-recipient as a verified destination makes these notifications free on the
-Workers Free plan.
+The contact form sends through the Cloudflare Email Service REST API. It needs
+`CLOUDFLARE_ACCOUNT_ID`, a `CLOUDFLARE_EMAIL_API_TOKEN` scoped to Email
+Sending, and `CONTACT_TO_EMAIL` set to the exact verified destination address
+in the Cloudflare account. `CONTACT_FROM_EMAIL` defaults to `contact@semyon.ie`
+and its domain must be onboarded for Email Sending. A verified destination keeps
+these notifications free on Workers Free.
 
-## Inspect a setting
-
-Choose the checkout or live base directory, then query a single variable:
+## Check a setting
 
 ```bash
-STACKS=/home/semyon/code/personal/server-stacks
-grep -m1 '^VARIABLE_NAME=' "$STACKS/portfolio/stack.env"
-grep -m1 '^VARIABLE_NAME=' "$STACKS/jenkins/env/portfolio.env"
+grep -c '^VARIABLE_NAME=' /home/semyon/server-stacks/portfolio/stack.env
 ```
 
-Replace `VARIABLE_NAME` with the setting you need. These commands print the
-value to the terminal, so do not paste their output into chat, logs, issues, or
-commits. If a value is missing, recover it from the provider or vault—not Git
-history.
+This prints whether the variable is set, not its value. If you need the value,
+read it without pasting it into chat, logs, issues or commits. If it is missing,
+recover it from the provider or the vault, never from Git history.
 
 ## Bitwarden CLI
 
-These entries are Bitwarden Password Manager secure notes used with `bw`; they
-are not Bitwarden Secrets Manager entries used with `bws`.
-
-The usual Bitwarden Cloud server is `https://vault.bitwarden.com`. Accounts on
-EU Cloud use `https://vault.bitwarden.eu`. Check the configured server before
-changing it:
+The vault items are Password Manager secure notes read with `bw`, not Secrets
+Manager entries read with `bws`. Check which server the CLI points at before
+logging in. The usual one is `https://vault.bitwarden.com` and EU accounts use
+`https://vault.bitwarden.eu`.
 
 ```bash
 bw config server
-```
-
-Install, authenticate, unlock, and sync when needed:
-
-```bash
-npm install -g @bitwarden/cli
-bw config server https://vault.bitwarden.com
 bw login
 export BW_SESSION="$(bw unlock --raw)"
 bw sync
 ```
 
-Bitwarden stores its local CLI data in `~/.config/Bitwarden CLI` on this Linux
-device.
-
 ## Restore the stack files
 
-The vault item names are:
-
-```text
-server-stacks / portfolio env
-server-stacks / portfolio jenkins env
-```
-
-Restore through temporary files, then install each destination with mode
-`0600`. A `umask` alone does not tighten an existing file's permissions.
+The vault items are `server-stacks / portfolio env` and
+`server-stacks / portfolio jenkins env`. Restore through a temporary file and
+install with mode `0600`, because a `umask` does not tighten a file that
+already exists.
 
 ```bash
 (
   set -eu
-  STACKS=/home/semyon/code/personal/server-stacks
+  STACKS=/home/semyon/server-stacks
   tmp="$(mktemp)"
   trap 'rm -f "$tmp"' EXIT
 
@@ -109,24 +80,17 @@ Restore through temporary files, then install each destination with mode
   bw get notes 'server-stacks / portfolio jenkins env' > "$tmp"
   install -m 600 "$tmp" "$STACKS/jenkins/env/portfolio.env"
 )
+stat -c '%a %n' /home/semyon/server-stacks/portfolio/stack.env \
+  /home/semyon/server-stacks/jenkins/env/portfolio.env
 ```
 
-Inspect the files without printing their values, then copy them to the live
-stack through the canonical `server-stacks` workflow:
-
-```bash
-stat -c '%a %n' \
-  /home/semyon/code/personal/server-stacks/portfolio/stack.env \
-  /home/semyon/code/personal/server-stacks/jenkins/env/portfolio.env
-```
-
-Store updates using the `bw edit item` procedure in the canonical
-`server-stacks` runbook.
+When you change a value, update the vault note with `bw edit item` in the same
+sitting.
 
 ## Rules
 
-- Never commit populated `.env` files.
-- Keep example values inert and obviously synthetic.
-- Restrict recovered secret files to mode `0600`.
-- Treat any credential found in Git history as compromised and rotate it.
-- Clear `BW_SESSION` when the work is complete: `unset BW_SESSION`.
+- Never commit a populated `.env` file.
+- Keep example values inert and obviously fake.
+- Keep recovered secret files at mode `0600`.
+- Treat any credential found in Git history as leaked and rotate it.
+- Run `unset BW_SESSION` when you are done.
