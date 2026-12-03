@@ -22,6 +22,8 @@ pipeline {
   }
 
   environment {
+    // builds, candidate smoke and the live stack all use server's own daemon
+    DEPLOY_DOCKER_HOST = 'unix:///var/run/docker.sock'
     APP_REPO = 'https://github.com/semyonfox/portfolio.git'
     APP_BRANCH = 'main'
     STACK_DIR = '/home/semyon/server-stacks/portfolio'
@@ -170,6 +172,9 @@ pipeline {
     }
 
     stage('Deploy with rollback') {
+      environment {
+        DOCKER_HOST = "${env.DEPLOY_DOCKER_HOST}"
+      }
       steps {
         sh '''
           set -eu
@@ -214,10 +219,6 @@ pipeline {
             if compose exec -T portfolio wget -qO- http://127.0.0.1/ >/dev/null \
               && compose exec -T portfolio wget -qO- http://127.0.0.1/api/chat/health \
                 | grep -Fq '"status":"ok"'; then
-              if ! compose up -d --no-build tunnel; then
-                rollback
-                exit 1
-              fi
               for public_attempt in $(seq 1 30); do
                 if curl -fsS https://semyon.ie/ >/dev/null \
                   && curl -fsS https://semyon.ie/api/chat/health \

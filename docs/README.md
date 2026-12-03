@@ -26,10 +26,6 @@ against the current source before implementing it.
 - [`2026-06-07-ui-ux.md`](audits/2026-06-07-ui-ux.md)
 - [`2026-07-09-agent-accessibility.md`](audits/2026-07-09-agent-accessibility.md)
 
-The former `docs/superpowers` overhaul spec was deliberately removed from the
-public repository. Its empty ignored placeholder was removed during the July
-2026 documentation cleanup; Git history retains the earlier record.
-
 ## Maintenance rules
 
 - Keep one source of truth for facts, schemas, and examples whenever possible.
