@@ -64,7 +64,7 @@ bw sync
 
 The vault items are `server-stacks / portfolio env` and
 `server-stacks / portfolio jenkins env`. This writes straight over the live
-files, so the script keeps a dated copy of any file it replaces. It installs
+files, so the script keeps a timestamped copy of any file it replaces. It installs
 with mode `0600`, because a `umask` does not tighten a file that already
 exists.
 
@@ -77,7 +77,7 @@ exists.
 
   restore() {
     bw get notes "$1" > "$tmp"
-    if [ -e "$2" ]; then cp -p "$2" "$2.bak-$(date +%Y%m%d)"; fi
+    if [ -e "$2" ]; then cp -p "$2" "$2.bak-$(date +%Y%m%d-%H%M%S)"; fi
     install -m 600 "$tmp" "$2"
   }
 
