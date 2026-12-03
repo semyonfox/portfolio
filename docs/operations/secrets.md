@@ -12,10 +12,10 @@ with inert values, and ignored environment files hold real ones.
 
 `~/server-stacks` is a Git repository, but its env files are ignored there too.
 
-| Relative path               | Contents                      |
-| --------------------------- | ----------------------------- |
-| `portfolio/stack.env`       | chat API and contact settings |
-| `jenkins/env/portfolio.env` | Jenkins deployment values     |
+| Relative path               | Contents                                                    |
+| --------------------------- | ----------------------------------------------------------- |
+| `portfolio/stack.env`       | chat API and contact settings                               |
+| `jenkins/env/portfolio.env` | older Jenkins values, the current pipeline does not read it |
 
 ## Local development
 
@@ -63,9 +63,10 @@ bw sync
 ## Restore the stack files
 
 The vault items are `server-stacks / portfolio env` and
-`server-stacks / portfolio jenkins env`. Restore through a temporary file and
-install with mode `0600`, because a `umask` does not tighten a file that
-already exists.
+`server-stacks / portfolio jenkins env`. This writes straight over the live
+files, so the script keeps a dated copy of any file it replaces. It installs
+with mode `0600`, because a `umask` does not tighten a file that already
+exists.
 
 ```bash
 (
@@ -74,11 +75,14 @@ already exists.
   tmp="$(mktemp)"
   trap 'rm -f "$tmp"' EXIT
 
-  bw get notes 'server-stacks / portfolio env' > "$tmp"
-  install -m 600 "$tmp" "$STACKS/portfolio/stack.env"
+  restore() {
+    bw get notes "$1" > "$tmp"
+    if [ -e "$2" ]; then cp -p "$2" "$2.bak-$(date +%Y%m%d)"; fi
+    install -m 600 "$tmp" "$2"
+  }
 
-  bw get notes 'server-stacks / portfolio jenkins env' > "$tmp"
-  install -m 600 "$tmp" "$STACKS/jenkins/env/portfolio.env"
+  restore 'server-stacks / portfolio env' "$STACKS/portfolio/stack.env"
+  restore 'server-stacks / portfolio jenkins env' "$STACKS/jenkins/env/portfolio.env"
 )
 stat -c '%a %n' /home/semyon/server-stacks/portfolio/stack.env \
   /home/semyon/server-stacks/jenkins/env/portfolio.env
