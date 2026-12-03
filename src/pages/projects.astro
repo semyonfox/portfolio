@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { selectedProjectIds } from '../data/project-display';
 import '../styles/projects.css';
@@ -90,13 +91,12 @@ const gameLabel = (id: string) =>
               ]}
             >
               {project.data.image && (
-                <img
+                <Image
                   src={project.data.image}
                   alt=""
-                  width="1280"
-                  height="800"
+                  widths={[480, 720, 1080, 1440]}
+                  sizes="(min-width: 900px) 720px, 100vw"
                   loading="lazy"
-                  decoding="async"
                 />
               )}
               <div class="project-bento-content">

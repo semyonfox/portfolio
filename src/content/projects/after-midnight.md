@@ -4,7 +4,7 @@ description: 'A first-person house game about putting things away, with four sta
 tags: ['C#', 'Unity', 'Blender', 'Python']
 category: 'personal'
 spotlight: true
-image: '/projects/after-midnight.png'
+image: '../../assets/projects/after-midnight.png'
 demo: '/games#after-midnight'
 order: 4
 ---

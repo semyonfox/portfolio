@@ -4,7 +4,7 @@ description: 'A chess-learning experiment that uses fruit-fly connectome wiring 
 tags: ['Python', 'PyTorch', 'Graph Learning', 'Chess']
 category: 'personal'
 spotlight: true
-image: '/projects/fly-chess.png'
+image: '../../assets/projects/fly-chess.png'
 order: 3
 ---
 

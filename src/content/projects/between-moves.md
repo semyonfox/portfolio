@@ -4,7 +4,7 @@ description: 'A chess review app that turns mistakes in completed games into exe
 tags: ['TypeScript', 'Next.js', 'PostgreSQL', 'Stockfish']
 category: 'personal'
 spotlight: true
-image: '/projects/between-moves.png'
+image: '../../assets/projects/between-moves.png'
 order: 2
 ---
 
