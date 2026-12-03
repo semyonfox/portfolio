@@ -30,6 +30,10 @@ jobs:
           run-install: false
       - name: Install dependencies
         run: vp install --frozen-lockfile
+      - name: Check
+        run: vp run check
+      - name: Test
+        run: vp run test
       - name: Build
         run: vp run build
 

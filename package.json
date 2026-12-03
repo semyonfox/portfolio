@@ -16,7 +16,7 @@
     "lint": "vp lint",
     "format": "vp fmt",
     "typecheck": "astro sync && node node_modules/typescript-7/bin/tsc --noEmit",
-    "check": "vp check && astro check && pnpm run typecheck",
+    "check": "vp run typecheck && vp check && astro check",
     "deploy": "vp run check && vp run build && echo 'Deploy is handled by Jenkins after pushing main.'",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
