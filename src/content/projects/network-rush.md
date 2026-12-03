@@ -3,7 +3,7 @@ title: 'Network Rush'
 description: 'A routing game where players connect devices and keep capacity-limited packet queues moving.'
 tags: ['C#', 'Unity', 'WebGL', 'Game Design']
 category: 'personal'
-image: '/projects/network-rush.png'
+image: '../../assets/projects/network-rush.png'
 demo: '/games#network-rush'
 github: 'https://github.com/semyonfox/network-rush'
 order: 15

@@ -5,6 +5,6 @@ tech: 'Unity WebGL, C#'
 embed: '/games/after-midnight/'
 displayWidth: 960
 displayHeight: 638
-thumbnail: '/projects/after-midnight.png'
+thumbnail: '/game-thumbnails/after-midnight.webp'
 order: 0.5
 ---

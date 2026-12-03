@@ -15,23 +15,24 @@ const blog = defineCollection({
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    tags: z.array(z.string()),
-    category: z.enum(['personal', 'academic']).default('personal'),
-    github: z.string().optional(),
-    private: z.boolean().default(false),
-    live: z.string().optional(),
-    demo: z.string().optional(),
-    downloads: z
-      .array(z.object({ label: z.string(), url: z.string() }))
-      .default([]),
-    image: z.string().optional(),
-    spotlight: z.boolean().default(false),
-    featured: z.boolean().default(false),
-    order: z.number().default(0),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      tags: z.array(z.string()),
+      category: z.enum(['personal', 'academic']).default('personal'),
+      github: z.string().optional(),
+      private: z.boolean().default(false),
+      live: z.string().optional(),
+      demo: z.string().optional(),
+      downloads: z
+        .array(z.object({ label: z.string(), url: z.string() }))
+        .default([]),
+      image: image().optional(),
+      spotlight: z.boolean().default(false),
+      featured: z.boolean().default(false),
+      order: z.number().default(0),
+    }),
 });
 
 const games = defineCollection({

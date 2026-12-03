@@ -93,7 +93,7 @@ jobs:
                 } else if (path.startsWith('api/')) {
                   selected.rust_api = true;
                 } else if (/^(src|public|data)\//.test(path) ||
-                           ['astro.config.mjs', 'tailwind.config.mjs', 'tsconfig.json', 'vite.config.ts'].includes(path)) {
+                           ['astro.config.mjs', 'tsconfig.json', 'vite.config.ts'].includes(path)) {
                   selected.frontend = true;
                 } else if (!['README.md', 'LICENSE'].includes(path)) {
                   // shared tooling, workflow changes and unknown paths keep full coverage
