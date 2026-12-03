@@ -1,5 +1,30 @@
 @import 'tailwindcss';
-@config '../../tailwind.config.mjs';
+
+/* inline keeps utilities on literal values, as the old js config did, so no
+   color-mix fallbacks or unused theme variables end up in the css */
+@theme inline {
+  --color-bg: #0b0b0b;
+  --color-surface: #151515;
+  --color-border: #252525;
+  --color-muted: #949494;
+  --color-dim: #939393;
+  --color-fox: #e8702a;
+  --color-heading: #f0f0f0;
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+  --radius-bento: 10px;
+  --radius-4xl: 2rem;
+}
+
+/* arial sized to inter's metrics (capsize values) so text doesn't jump when
+   the web font swaps in. liberation sans and arimo share arial's metrics */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
 
 @layer base {
   html {
