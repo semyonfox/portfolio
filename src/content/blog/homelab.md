@@ -12,7 +12,7 @@ So I did.
 
 ## A server with no screen
 
-I installed Ubuntu Server on a spare 500 GB SSD and booted it. There was no desktop or friendly setup screen—just a terminal and a blinking cursor.
+I installed Ubuntu Server on a spare 500 GB SSD and booted it. There was no desktop or friendly setup screen, just a terminal and a blinking cursor.
 
 That was terrifying, but it forced me to learn the command line. Docker taught me plenty through repetition, while Portainer later gave me a more approachable view of the containers. Over the following year, I went from blindly copying YAML to managing more than 30 containers. They run media services, dashboards, file sharing, Pi-hole DNS, VPN access, nginx reverse proxies, PostgreSQL, and pgAdmin.
 

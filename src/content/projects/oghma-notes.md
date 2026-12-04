@@ -42,4 +42,4 @@ The Android alpha can save selected notes for offline reading. Offline editing a
 - **Application:** Next.js and React frontend with a Lexical editor and Next.js API routes
 - **Data:** PostgreSQL for relational data and Qdrant for vector retrieval, plus Redis and BullMQ for background imports
 - **AI:** Cohere embeddings and reranking, with Kimi K2.5 served through an OpenAI-compatible API
-- **Hosting:** Originally deployed on AWS using S3, RDS, ElastiCache, and Fargate; now self-hosted on-premises with RustFS for object storage
+- **Hosting:** Originally deployed on AWS using S3, RDS, ElastiCache, and Fargate, now self-hosted on-premises with RustFS for object storage

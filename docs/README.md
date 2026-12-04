@@ -1,7 +1,7 @@
 # Documentation
 
 This directory contains maintainer guidance and point-in-time reviews. Product
-copy lives in `src/content`; generated site documentation lives beside its page
+copy lives in `src/content`, and generated site documentation lives beside its page
 or shared data source.
 
 ## Living documentation
@@ -29,17 +29,19 @@ against the current source before implementing it.
 ## Maintenance rules
 
 - Keep one source of truth for facts, schemas, and examples whenever possible.
-- Keep frontmatter descriptions short; do not repeat them as the first body
-  paragraph.
+- Keep frontmatter descriptions short.
 - Label dated observations, measurements, and proposals explicitly.
 - Prefer stable paths and headings over brittle source line references.
 - Never put live credentials, tokens, private identifiers, or secret values in
   this repository.
 - Do not expose private repository URLs in generated public documentation.
 
+`tests/content-style.test.mjs` checks content prose for em dashes, semicolons
+and bodies that open by repeating their description.
+
 ## Blog diagrams
 
-Mermaid sources live beside their blog post in `src/content/blog`; generated
+Mermaid sources live beside their blog post in `src/content/blog`, and generated
 SVG files live in `public/blog`. Keep the base filenames aligned. Render the
 Hermes diagrams with Mermaid CLI and the repository configuration:
 
