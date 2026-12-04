@@ -2,7 +2,7 @@
 title: 'Why I Keep Self-Hosting'
 date: '2026-04-10'
 author: 'Semyon Fox'
-description: 'Self-hosting gives me control, useful infrastructure, and a place to learn—but it also costs money, time, and attention.'
+description: 'Self-hosting gives me control, useful infrastructure, and a place to learn, but it also costs money, time, and attention.'
 tags: ['Self-Hosting', 'Homelab', 'Infrastructure']
 ---
 
