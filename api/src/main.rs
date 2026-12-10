@@ -13,6 +13,8 @@ use std::{
 };
 use tower_http::cors::CorsLayer;
 
+mod giveaway;
+
 const MAX_MESSAGES: usize = 40;
 const MAX_CONTENT_LEN: usize = 4000;
 const MAX_HISTORY: usize = 5;
@@ -188,6 +190,9 @@ struct AppState {
     rate_limiter: RateLimiter,
     contact_rate_limiter: RateLimiter,
     contact_email: Option<ContactEmailConfig>,
+    giveaway: Option<giveaway::GiveawayConfig>,
+    giveaway_ip_limiter: RateLimiter,
+    giveaway_global_limiter: RateLimiter,
 }
 
 struct ContactEmailConfig {
@@ -696,7 +701,11 @@ async fn main() {
             Duration::from_secs(CONTACT_RATE_LIMIT_WINDOW_SECS),
         ),
         contact_email,
+        giveaway: giveaway::config_from_env(),
+        giveaway_ip_limiter: giveaway::ip_limiter(),
+        giveaway_global_limiter: giveaway::global_limiter(),
     });
+    tracing::info!(enabled = state.giveaway.is_some(), "giveaway route");
 
     let cors = CorsLayer::very_permissive();
 
@@ -705,6 +714,10 @@ async fn main() {
         .route("/api/chat/health", axum::routing::get(health_handler))
         .route("/api/events", axum::routing::post(event_handler))
         .route("/api/contact", axum::routing::post(contact_handler))
+        .route(
+            "/api/giveaway",
+            axum::routing::get(giveaway::config_handler).post(giveaway::reveal_handler),
+        )
         .route(
             "/api/chat/openapi.json",
             axum::routing::get(openapi_handler),

@@ -6,8 +6,18 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://semyon.ie',
-  integrations: [preact(), sitemap()],
+  integrations: [
+    preact(),
+    sitemap({
+      filter: (page) => !page.includes('/free-claude-credits'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      proxy: {
+        '/api': 'http://127.0.0.1:3001',
+      },
+    },
   },
 });

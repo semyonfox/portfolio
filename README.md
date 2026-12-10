@@ -49,3 +49,5 @@ Pushing to `main` starts the `portfolio` Jenkins job. It waits for GitHub CI, bu
 Production runs from `~/server-stacks/portfolio/stack.yaml` behind the shared ingress tunnel, and Jenkins loads its pipeline from `~/server-stacks/jenkins/portfolio/Jenkinsfile`. The `Jenkinsfile` and `docker-compose.yml` here are copies for reference and standalone use, so change the server-stacks versions first.
 
 Credentials never go in this repo. See [docs/operations/secrets.md](./docs/operations/secrets.md).
+
+`/free-claude-credits` is an unlisted page. The API serves a spare Claude key from `ANTHROPIC_GIVEAWAY_KEY` only after a Cloudflare Turnstile check. The key is not part of the built site.

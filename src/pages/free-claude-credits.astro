@@ -1,0 +1,313 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Free Claude credits | Semyon Fox"
+  description="A spare Claude API key you can reveal after a short human check."
+  robots="noindex, nofollow"
+>
+  <section class="pt-20 pb-16 md:pt-28 max-w-3xl">
+    <p class="type-kicker mb-4">a spare key</p>
+    <h1 class="type-page-title mb-6">Free Claude credits</h1>
+    <div class="max-w-2xl space-y-4 mb-8">
+      <p class="type-body">
+        Semyon is giving away a spare Claude API key. It is one shared key, so
+        other people can see it and use it. It may stop working once the
+        balance is used up.
+      </p>
+      <p class="type-body">
+        Complete the check, then press Reveal. The key stays on the server
+        until that check passes.
+      </p>
+    </div>
+
+    <div
+      id="giveaway-panel"
+      class="max-w-xl space-y-4 rounded-xl border border-border bg-surface/40 p-5"
+    >
+      <p
+        id="giveaway-status"
+        class="text-sm text-muted min-h-5"
+        role="status"
+        aria-live="polite"
+      >
+        Complete the check, then press Reveal.
+      </p>
+      <div id="giveaway-widget" class="min-h-16"></div>
+      <button
+        id="giveaway-reveal"
+        type="button"
+        class="bg-fox text-bg font-semibold text-sm px-6 py-3 rounded-lg hover:brightness-110 transition-all disabled:cursor-not-allowed disabled:opacity-40"
+        disabled
+      >
+        Reveal
+      </button>
+      <div id="giveaway-result" hidden class="space-y-3">
+        <label class="type-small-title block" for="giveaway-key">Your key</label
+        >
+        <textarea
+          id="giveaway-key"
+          readonly
+          rows="3"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-sm text-heading font-mono focus:outline-none focus:border-fox/50"></textarea>
+        <button
+          id="giveaway-copy"
+          type="button"
+          class="border border-border text-heading font-semibold text-sm px-6 py-3 rounded-lg hover:border-fox/40"
+        >
+          Copy
+        </button>
+      </div>
+      <noscript>
+        <p class="type-body">This page needs JavaScript for the human check.</p>
+      </noscript>
+    </div>
+
+    <a href="/" class="mt-10 inline-block text-fox text-sm hover:underline"
+      >back home</a
+    >
+  </section>
+</Layout>
+
+<script>
+  interface TurnstileApi {
+    render: (
+      container: HTMLElement,
+      options: {
+        sitekey: string;
+        theme: 'dark';
+        callback: (token: string) => void;
+        'expired-callback': () => void;
+        'error-callback': () => void;
+      },
+    ) => string;
+    reset: (widgetId: string) => void;
+  }
+
+  interface GiveawayConfig {
+    available?: unknown;
+    siteKey?: unknown;
+  }
+
+  interface GiveawayReveal {
+    key?: unknown;
+    error?: unknown;
+  }
+
+  const LOAD_ERROR = 'The human check could not load. Try again in a moment.';
+  const FAILED_CHECK =
+    'The human check failed. Refresh the page and try again.';
+  const SHARED_NOTE = 'Here is the key. It is shared, so do not treat it as private.';
+
+  function turnstileApi(): TurnstileApi | undefined {
+    const candidate = (window as unknown as { turnstile?: TurnstileApi })
+      .turnstile;
+    if (!candidate || typeof candidate.render !== 'function') return undefined;
+    return candidate;
+  }
+
+  function setStatus(message: string): void {
+    const status = document.querySelector('#giveaway-status');
+    if (status) status.textContent = message;
+  }
+
+  function loadTurnstile(): Promise<void> {
+    if (turnstileApi()) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const callbackName = 'onGiveawayTurnstile';
+      let settled = false;
+      const finish = () => {
+        if (settled || !turnstileApi()) return;
+        settled = true;
+        resolve();
+      };
+      (window as unknown as Record<string, () => void>)[callbackName] = finish;
+      const script = document.createElement('script');
+      script.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?onload=${callbackName}&render=explicit`;
+      script.async = true;
+      script.onerror = () => {
+        if (settled) return;
+        settled = true;
+        reject(new Error('load failed'));
+      };
+      document.head.appendChild(script);
+      window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error('load timed out'));
+      }, 15000);
+    });
+  }
+
+  async function readJson<T>(response: Response): Promise<T | undefined> {
+    try {
+      return (await response.json()) as T;
+    } catch {
+      return undefined;
+    }
+  }
+
+  function startGiveaway(): void {
+    const panel = document.querySelector<HTMLElement>('#giveaway-panel');
+    if (!panel || panel.dataset.bound === 'true') return;
+    panel.dataset.bound = 'true';
+    void runGiveaway();
+  }
+
+  async function runGiveaway(): Promise<void> {
+    const widget = document.querySelector<HTMLElement>('#giveaway-widget');
+    const revealButton = document.querySelector<HTMLButtonElement>(
+      '#giveaway-reveal',
+    );
+    const result = document.querySelector<HTMLElement>('#giveaway-result');
+    const field = document.querySelector<HTMLTextAreaElement>('#giveaway-key');
+    const copyButton = document.querySelector<HTMLButtonElement>(
+      '#giveaway-copy',
+    );
+    if (!widget || !revealButton || !result || !field || !copyButton) return;
+
+    let token = '';
+    let widgetId = '';
+
+    const showKey = (key: string) => {
+      field.value = key;
+      result.hidden = false;
+      revealButton.hidden = true;
+      widget.hidden = true;
+      setStatus(SHARED_NOTE);
+      field.focus();
+      field.select();
+    };
+
+    copyButton.addEventListener('click', () => {
+      const value = field.value;
+      if (!value) return;
+      void navigator.clipboard
+        .writeText(value)
+        .then(() => {
+          setStatus('Copied. It is shared, so do not treat it as private.');
+        })
+        .catch(() => {
+          field.focus();
+          field.select();
+          setStatus(
+            'Select the key and copy it. It is shared, so do not treat it as private.',
+          );
+        });
+    });
+
+    field.addEventListener('focus', () => {
+      field.select();
+    });
+
+    let config: GiveawayConfig | undefined;
+    try {
+      const response = await fetch('/api/giveaway', {
+        headers: { accept: 'application/json' },
+        cache: 'no-store',
+      });
+      config = await readJson<GiveawayConfig>(response);
+      if (!response.ok) config = undefined;
+    } catch {
+      config = undefined;
+    }
+
+    if (
+      !config ||
+      config.available !== true ||
+      typeof config.siteKey !== 'string' ||
+      config.siteKey.length === 0
+    ) {
+      widget.hidden = true;
+      revealButton.hidden = true;
+      setStatus('This giveaway is not available right now.');
+      return;
+    }
+    const siteKey = config.siteKey;
+
+    try {
+      await loadTurnstile();
+    } catch {
+      widget.hidden = true;
+      revealButton.hidden = true;
+      setStatus(LOAD_ERROR);
+      return;
+    }
+
+    const api = turnstileApi();
+    if (!api) {
+      widget.hidden = true;
+      revealButton.hidden = true;
+      setStatus(LOAD_ERROR);
+      return;
+    }
+
+    setStatus('Complete the check, then press Reveal.');
+    widgetId = api.render(widget, {
+      sitekey: siteKey,
+      theme: 'dark',
+      callback: (value) => {
+        token = value;
+        revealButton.disabled = false;
+        setStatus('Check passed. Press Reveal when you are ready.');
+      },
+      'expired-callback': () => {
+        token = '';
+        revealButton.disabled = true;
+        setStatus('The check expired. Complete it again.');
+      },
+      'error-callback': () => {
+        token = '';
+        revealButton.disabled = true;
+        setStatus(LOAD_ERROR);
+      },
+    });
+
+    revealButton.addEventListener('click', () => {
+      if (!token) return;
+      revealButton.disabled = true;
+      setStatus('One moment.');
+      void fetch('/api/giveaway', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ token }),
+        cache: 'no-store',
+      })
+        .then(async (response) => {
+          const payload = await readJson<GiveawayReveal>(response);
+          if (
+            response.ok &&
+            payload &&
+            typeof payload.key === 'string' &&
+            payload.key.length > 0
+          ) {
+            showKey(payload.key);
+            return;
+          }
+          token = '';
+          revealButton.disabled = true;
+          if (widgetId) turnstileApi()?.reset(widgetId);
+          const message =
+            payload && typeof payload.error === 'string'
+              ? payload.error
+              : FAILED_CHECK;
+          setStatus(message);
+        })
+        .catch(() => {
+          revealButton.disabled = token.length === 0;
+          setStatus(
+            'The human check could not be confirmed. Try again in a moment.',
+          );
+        });
+    });
+  }
+
+  document.addEventListener('astro:page-load', startGiveaway);
+  startGiveaway();
+</script>

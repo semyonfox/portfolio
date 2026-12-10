@@ -2,5 +2,7 @@
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+Disallow: /free-claude-credits
+Disallow: /api/giveaway
 
 Sitemap: https://semyon.ie/sitemap-index.xml
