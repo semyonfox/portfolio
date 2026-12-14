@@ -38,3 +38,4 @@ docs/superpowers/
 data/cache/*.sqlite
 data/cache/*.sqlite-shm
 data/cache/*.sqlite-wal
+tools/bench/results/
