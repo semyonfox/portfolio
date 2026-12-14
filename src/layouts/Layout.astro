@@ -2,13 +2,13 @@
 import { ClientRouter } from 'astro:transitions';
 import Chatbot from '../components/Chatbot.tsx';
 import '../styles/global.css';
-// self-hosted inter, same weights the google fonts link used to serve
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/400-italic.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/inter/800.css';
-import '@fontsource/inter/900.css';
+// self-hosted inter (latin subset covers all site content), same weights the google fonts link used to serve
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-400-italic.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/inter/latin-800.css';
+import '@fontsource/inter/latin-900.css';
 
 interface Props {
   title: string;
@@ -330,7 +330,7 @@ const navLinks = [
       </div>
     </footer>
 
-    {showChatbot && <Chatbot client:load />}
+    {showChatbot && <Chatbot client:idle />}
 
     <script>
       import { track, trackError, setTelemetryDisabled, telemetryDisabled } from '../lib/track';

@@ -15,6 +15,7 @@ The site is prerendered Astro with Preact and Tailwind CSS. The site assistant a
 | `api/`               | chat and contact API, with its OpenAPI schema                 |
 | `public/`            | static assets, game builds, the CV PDF and its LaTeX source   |
 | `tests/`             | Node tests for the chat request and telemetry clients         |
+| `tools/bench/`       | dev-only benchmark harness, never part of the build           |
 | `Dockerfile`         | site image: Vite+ build, then nginx                           |
 | `docker-compose.yml` | standalone stack with its own Cloudflare tunnel               |
 | `Jenkinsfile`        | copy of the production pipeline                               |
@@ -39,6 +40,16 @@ cargo test --manifest-path api/Cargo.toml   # if you touched api/
 ```
 
 GitHub CI runs the same frontend checks and the Rust tests, skipping whichever side a pull request does not touch.
+
+For performance work, benchmark before and after the change and diff the two reports:
+
+```bash
+./tools/bench/run.sh --tag before --out tools/bench/results/before.json
+./tools/bench/run.sh --tag after --out tools/bench/results/after.json
+./tools/bench/compare.sh tools/bench/results/before.json tools/bench/results/after.json
+```
+
+It records build time and memory, dist sizes, route latency and headless Chromium web vitals. Size metrics are reliable on any machine. Timings are noisy on a busy host, so `compare.sh` falls back to the fastest run when either report was taken under load. It runs by hand, not in CI.
 
 To upgrade Vite+, run `vp upgrade` and then `vp migrate` at the root, review `pnpm-workspace.yaml`, `vite.config.ts` and the lockfile, and rerun the checks above.
 
