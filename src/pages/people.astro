@@ -135,6 +135,11 @@ const categoryCenters: Record<PersonCategory, { x: number; y: number }> = {
   comedy: { x: 560, y: 315 },
 };
 
+const GRAPH_WIDTH = 1000;
+const GRAPH_HEIGHT = 620;
+const GRAPH_PADDING = 24;
+const round1 = (value: number) => Math.round(value * 10) / 10;
+
 const graphNodes = categoryOrder.flatMap((category) => {
   const members = grouped[category];
   const center = categoryCenters[category];
@@ -147,38 +152,44 @@ const graphNodes = categoryOrder.flatMap((category) => {
     const x = center.x + Math.cos(angle) * ring + driftX;
     const y = center.y + Math.sin(angle) * ring + driftY;
 
+    const semantic = semanticNodes[person.slug];
+    const research = researchMap[person.slug];
+    const graphWeight = semantic?.graphWeight || person.weight;
+
     return {
-      ...person,
-      semantic: semanticNodes[person.slug],
-      research: researchMap[person.slug] || null,
-      x,
-      y,
+      slug: person.slug,
+      name: person.name,
+      category: person.category,
+      weight: person.weight,
+      graphWeight,
       visualWeight: Math.max(
         person.weight,
-        Math.round(
-          (person.weight +
-            (semanticNodes[person.slug]?.graphWeight || person.weight)) /
-            2,
-        ),
+        Math.round((person.weight + graphWeight) / 2),
       ),
       color: graphColors[category],
+      summary: research?.oneLine || person.summary,
+      realName: research?.realName || null,
+      tags: person.tags,
+      links: person.links,
+      connections: person.connections || [],
+      x,
+      y,
     };
   });
 });
 
-const slugSet = new Set(graphNodes.map((node) => node.slug));
+const nodeBySlug = new Map(graphNodes.map((node) => [node.slug, node]));
 
 const explicitEdges = new Set<string>();
 const graphEdges: Array<{
   source: string;
   target: string;
   inferred: boolean;
-  score?: number;
 }> = [];
 
 for (const person of graphNodes) {
-  for (const target of person.connections || []) {
-    if (!slugSet.has(target)) continue;
+  for (const target of person.connections) {
+    if (!nodeBySlug.has(target)) continue;
     const [a, b] = [person.slug, target].sort();
     const key = `${a}:${b}`;
     if (explicitEdges.has(key)) continue;
@@ -190,14 +201,115 @@ for (const person of graphNodes) {
 for (const edge of semanticGraph.semanticEdges) {
   const key = [edge.source, edge.target].sort().join(':');
   if (explicitEdges.has(key)) continue;
-  if (!slugSet.has(edge.source) || !slugSet.has(edge.target)) continue;
+  if (!nodeBySlug.has(edge.source) || !nodeBySlug.has(edge.target)) continue;
   graphEdges.push({
     source: edge.source,
     target: edge.target,
     inferred: true,
-    score: edge.score,
   });
 }
+
+// Run the deterministic force-directed layout once at build time instead of on every client load
+{
+  const positions = graphNodes.map((node) => ({
+    node,
+    x: node.x,
+    y: node.y,
+    vx: 0,
+    vy: 0,
+  }));
+  const posBySlug = new Map(positions.map((entry) => [entry.node.slug, entry]));
+
+  for (let iter = 0; iter < 180; iter++) {
+    for (let i = 0; i < positions.length; i++) {
+      for (let j = i + 1; j < positions.length; j++) {
+        const a = positions[i];
+        const b = positions[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const distSq = dx * dx + dy * dy + 0.01;
+        const dist = Math.sqrt(distSq);
+        const force = 220 / distSq;
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        a.vx += fx;
+        a.vy += fy;
+        b.vx -= fx;
+        b.vy -= fy;
+      }
+    }
+
+    for (const edge of graphEdges) {
+      const source = posBySlug.get(edge.source);
+      const target = posBySlug.get(edge.target);
+      if (!source || !target) continue;
+      const dx = target.x - source.x;
+      const dy = target.y - source.y;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      const desired = edge.inferred ? 85 : 60;
+      const strength = edge.inferred ? 0.0025 : 0.006;
+      const force = (dist - desired) * strength;
+      const fx = (dx / dist) * force;
+      const fy = (dy / dist) * force;
+      source.vx += fx;
+      source.vy += fy;
+      target.vx -= fx;
+      target.vy -= fy;
+    }
+
+    for (const pos of positions) {
+      const anchor = categoryCenters[pos.node.category];
+      pos.vx += (anchor.x - pos.x) * 0.0005;
+      pos.vy += (anchor.y - pos.y) * 0.0005;
+      pos.vx += (GRAPH_WIDTH / 2 - pos.x) * 0.00005;
+      pos.vy += (GRAPH_HEIGHT / 2 - pos.y) * 0.00005;
+      pos.vx *= 0.88;
+      pos.vy *= 0.88;
+      pos.x = Math.max(
+        GRAPH_PADDING,
+        Math.min(GRAPH_WIDTH - GRAPH_PADDING, pos.x + pos.vx),
+      );
+      pos.y = Math.max(
+        GRAPH_PADDING,
+        Math.min(GRAPH_HEIGHT - GRAPH_PADDING, pos.y + pos.vy),
+      );
+    }
+  }
+
+  for (const pos of positions) {
+    pos.node.x = round1(pos.x);
+    pos.node.y = round1(pos.y);
+  }
+}
+
+const gridPath = [
+  ...Array.from({ length: 20 }, (_, i) => `M${i * 50} 0V${GRAPH_HEIGHT}`),
+  ...Array.from({ length: 13 }, (_, i) => `M0 ${i * 50}H${GRAPH_WIDTH}`),
+].join('');
+
+const categoryLabels = Object.fromEntries(
+  categoryOrder.map((category) => [category, categoryMeta[category].label]),
+) as Record<PersonCategory, string>;
+
+// Slim client payload: only fields read by the interactive graph detail panel
+const clientGraphData = JSON.stringify({
+  nodes: graphNodes.map((node) => ({
+    slug: node.slug,
+    name: node.name,
+    category: node.category,
+    weight: node.weight,
+    visualWeight: node.visualWeight,
+    color: node.color,
+    summary: node.summary,
+    tags: node.tags,
+    links: node.links,
+    ...(node.realName ? { realName: node.realName } : {}),
+    ...(node.graphWeight !== node.weight
+      ? { graphWeight: node.graphWeight }
+      : {}),
+  })),
+  categoryLabels,
+}).replace(/</g, '\\u003c');
 ---
 
 <Layout
@@ -244,74 +356,49 @@ for (const edge of semanticGraph.semanticEdges) {
             width="1000"
             height="620"
             fill="#151313"></rect>
-          <g opacity="0.14">
+          <path
+            d={gridPath}
+            stroke="#4a4e63"
+            stroke-width="0.6"
+            opacity="0.14"
+            fill="none"></path>
+
+          <g stroke="#8c93b0">
             {
-              Array.from({ length: 20 }).map((_, i) => (
-                <line
-                  x1={i * 50}
-                  y1="0"
-                  x2={i * 50}
-                  y2="620"
-                  stroke="#4a4e63"
-                  stroke-width="0.6"
-                />
-              ))
-            }
-            {
-              Array.from({ length: 13 }).map((_, i) => (
-                <line
-                  x1="0"
-                  y1={i * 50}
-                  x2="1000"
-                  y2={i * 50}
-                  stroke="#4a4e63"
-                  stroke-width="0.6"
-                />
-              ))
+              graphEdges.map((edge) => {
+                const source = nodeBySlug.get(edge.source)!;
+                const target = nodeBySlug.get(edge.target)!;
+                return (
+                  <line
+                    x1={source.x}
+                    y1={source.y}
+                    x2={target.x}
+                    y2={target.y}
+                    stroke-opacity={edge.inferred ? '0.08' : '0.18'}
+                    stroke-width={edge.inferred ? '0.7' : '1'}
+                    data-edge-source={edge.source}
+                    data-edge-target={edge.target}
+                    data-edge-inferred={edge.inferred ? '1' : undefined}
+                  />
+                );
+              })
             }
           </g>
-
-          {
-            graphEdges.map((edge, index) => {
-              const source = graphNodes.find(
-                (node) => node.slug === edge.source,
-              )!;
-              const target = graphNodes.find(
-                (node) => node.slug === edge.target,
-              )!;
-              return (
-                <line
-                  x1={source.x}
-                  y1={source.y}
-                  x2={target.x}
-                  y2={target.y}
-                  stroke="#8c93b0"
-                  stroke-opacity={edge.inferred ? '0.08' : '0.18'}
-                  stroke-width={edge.inferred ? '0.7' : '1'}
-                  data-edge-index={index}
-                  data-edge-source={edge.source}
-                  data-edge-target={edge.target}
-                  data-edge-inferred={edge.inferred ? 'true' : 'false'}
-                />
-              );
-            })
-          }
 
           {
             graphNodes.map((person) => (
               <g
                 data-node={person.slug}
-                class="cursor-pointer transition-opacity focus:outline-none focus-visible:outline-none"
+                class="people-node"
                 tabindex="0"
                 role="button"
                 aria-label={`Select ${person.name}`}
-                style="outline: none;"
               >
                 <circle
                   data-node-glow={person.slug}
                   cx={person.x}
                   cy={person.y}
-                  r={4 + person.visualWeight * 1.6}
+                  r={round1(4 + person.visualWeight * 1.6)}
                   fill={person.color}
                   fill-opacity="0.06"
                 />
@@ -319,7 +406,7 @@ for (const edge of semanticGraph.semanticEdges) {
                   data-node-ring={person.slug}
                   cx={person.x}
                   cy={person.y}
-                  r={3 + person.visualWeight * 0.9}
+                  r={round1(3 + person.visualWeight * 0.9)}
                   fill="none"
                   stroke={person.color}
                   stroke-opacity="0"
@@ -329,7 +416,7 @@ for (const edge of semanticGraph.semanticEdges) {
                   data-node-focus={person.slug}
                   cx={person.x}
                   cy={person.y}
-                  r={4.5 + person.visualWeight * 0.95}
+                  r={round1(4.5 + person.visualWeight * 0.95)}
                   fill="none"
                   stroke={person.color}
                   stroke-opacity="0"
@@ -339,13 +426,13 @@ for (const edge of semanticGraph.semanticEdges) {
                   data-node-core={person.slug}
                   cx={person.x}
                   cy={person.y}
-                  r={0.9 + person.visualWeight * 0.9}
+                  r={round1(0.9 + person.visualWeight * 0.9)}
                   fill={person.color}
                 />
                 <text
                   data-label={person.slug}
                   x={person.x}
-                  y={person.y + 18}
+                  y={round1(person.y + 18)}
                   text-anchor="middle"
                   fill="#d8dbef"
                   font-size={person.weight >= 4 ? '12' : '11'}
@@ -595,6 +682,15 @@ for (const edge of semanticGraph.semanticEdges) {
 </Layout>
 
 <style is:global>
+  .people-node {
+    cursor: pointer;
+    transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+  }
+  .people-node:focus,
+  .people-node:focus-visible {
+    outline: none;
+  }
   .people-cat > summary::-webkit-details-marker {
     display: none;
   }
@@ -615,101 +711,38 @@ for (const edge of semanticGraph.semanticEdges) {
   }
 </style>
 
-<script
-  is:inline
-  define:vars={{
-    people: graphNodes,
-    connections: graphEdges,
-    categoryMeta,
-    categoryCenters,
-  }}
->
-  const nodes = people;
-  const edgeList = connections;
-  const nodeEls = Array.from(document.querySelectorAll('[data-node]'));
-  const labelEls = Array.from(document.querySelectorAll('[data-label]'));
-  const edgeEls = Array.from(
-    document.querySelectorAll('[data-edge-source][data-edge-target]'),
-  );
-  const graphSvg = document.getElementById('people-graph');
-  const nodeGlows = new Map(
-    nodes.map((node) => [
-      node.slug,
-      document.querySelector(`[data-node-glow="${node.slug}"]`),
-    ]),
-  );
-  const nodeRings = new Map(
-    nodes.map((node) => [
-      node.slug,
-      document.querySelector(`[data-node-ring="${node.slug}"]`),
-    ]),
-  );
-  const nodeFocuses = new Map(
-    nodes.map((node) => [
-      node.slug,
-      document.querySelector(`[data-node-focus="${node.slug}"]`),
-    ]),
-  );
-  const nodeCores = new Map(
-    nodes.map((node) => [
-      node.slug,
-      document.querySelector(`[data-node-core="${node.slug}"]`),
-    ]),
-  );
+<script id="people-graph-data" type="application/json" set:html={clientGraphData}></script>
 
-  const detailName = document.getElementById('detail-name');
-  const detailRealName = document.getElementById('detail-real-name');
-  const detailCategory = document.getElementById('detail-category');
-  const detailSummary = document.getElementById('detail-summary');
-  const detailPrimary = document.getElementById('detail-primary');
-  const detailTags = document.getElementById('detail-tags');
-  const detailLinks = document.getElementById('detail-links');
-  const detailConnections = document.getElementById('detail-connections');
-  const detailContent = document.getElementById('people-detail-content');
-  const emptyState = document.getElementById('people-empty-state');
-  const resetBtn = document.getElementById('graph-reset');
-  const graphBackground = document.getElementById('people-graph-bg');
+<script>
+  type GraphNode = {
+    slug: string;
+    name: string;
+    category: string;
+    weight: number;
+    visualWeight: number;
+    color: string;
+    summary: string;
+    tags: string[];
+    links: Record<string, string | undefined> & { primary: string };
+    realName?: string;
+    graphWeight?: number;
+  };
 
-  function showEmpty() {
-    detailContent?.classList.add('hidden');
-    emptyState?.classList.remove('hidden');
-  }
+  type GraphPayload = {
+    nodes: GraphNode[];
+    categoryLabels: Record<string, string>;
+  };
 
-  function showDetail() {
-    emptyState?.classList.add('hidden');
-    detailContent?.classList.remove('hidden');
-  }
-
-  const nodeMap = new Map(nodes.map((node) => [node.slug, node]));
-  const positionMap = new Map(
-    nodes.map((node) => [
-      node.slug,
-      {
-        x: node.x,
-        y: node.y,
-        vx: 0,
-        vy: 0,
-      },
-    ]),
-  );
-  const width = 1000;
-  const height = 620;
-  const padding = 24;
-  const edgeBaseColor = '#8c93b0';
-  const defaultView = { x: 0, y: 0, width, height };
-  const currentView = { ...defaultView };
-  let pointerState = null;
-  let dragMoved = false;
-
-  const linkOrder = [
+  const LINK_ORDER = [
     'youtube',
     'x',
     'github',
     'linkedin',
     'website',
     'primary',
-  ];
-  const linkLabels = {
+  ] as const;
+
+  const LINK_LABELS: Record<(typeof LINK_ORDER)[number], string> = {
     youtube: 'youtube',
     x: 'x',
     github: 'github',
@@ -718,463 +751,451 @@ for (const edge of semanticGraph.semanticEdges) {
     primary: 'open',
   };
 
-  function applyViewBox() {
-    graphSvg?.setAttribute(
-      'viewBox',
-      `${currentView.x} ${currentView.y} ${currentView.width} ${currentView.height}`,
-    );
-  }
-
-  function clampView() {
-    if (currentView.width >= width) {
-      currentView.x = 0;
-      currentView.width = width;
-    } else {
-      currentView.x = Math.max(
-        0,
-        Math.min(width - currentView.width, currentView.x),
-      );
-    }
-
-    if (currentView.height >= height) {
-      currentView.y = 0;
-      currentView.height = height;
-    } else {
-      currentView.y = Math.max(
-        0,
-        Math.min(height - currentView.height, currentView.y),
-      );
-    }
-  }
-
-  function resetViewBox() {
-    currentView.x = defaultView.x;
-    currentView.y = defaultView.y;
-    currentView.width = defaultView.width;
-    currentView.height = defaultView.height;
-    applyViewBox();
-  }
-
-  function eventToSvgPoint(event) {
-    if (!graphSvg) return { x: 0, y: 0 };
-    const rect = graphSvg.getBoundingClientRect();
-    const relX = (event.clientX - rect.left) / rect.width;
-    const relY = (event.clientY - rect.top) / rect.height;
-    return {
-      x: currentView.x + relX * currentView.width,
-      y: currentView.y + relY * currentView.height,
-    };
-  }
-
-  function renderLinks(person) {
-    if (!detailLinks) return;
-    detailLinks.innerHTML = '';
-
-    const seen = new Set();
-
-    for (const key of linkOrder) {
-      const href = person.links?.[key];
-      if (!href || seen.has(href)) continue;
-      seen.add(href);
-
-      const a = document.createElement('a');
-      a.href = href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.className =
-        'border border-border text-muted text-[11px] px-2.5 py-1 rounded hover:text-heading hover:border-muted transition-colors';
-      a.textContent = linkLabels[key];
-      detailLinks.appendChild(a);
-    }
-  }
-
-  function renderConnections(person) {
-    if (!detailConnections) return;
-    detailConnections.innerHTML = '';
-
-    const nearby = new Set(person.connections || []);
-    for (const edge of edgeList) {
-      if (edge.source === person.slug) nearby.add(edge.target);
-      if (edge.target === person.slug) nearby.add(edge.source);
-    }
-
-    for (const slug of nearby) {
-      const target = nodeMap.get(slug);
-      if (!target) continue;
-
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className =
-        'bg-border px-2 py-0.5 rounded text-[11px] text-muted hover:text-heading transition-colors';
-      button.textContent = target.name;
-      button.addEventListener('click', () => selectNode(slug));
-      detailConnections.appendChild(button);
-    }
-  }
-
-  function renderTags(person) {
-    if (!detailTags) return;
-    detailTags.innerHTML = '';
-
-    for (const tag of person.tags || []) {
-      const span = document.createElement('span');
-      span.className = 'bg-border px-2 py-0.5 rounded text-[11px] text-muted';
-      span.textContent = tag;
-      detailTags.appendChild(span);
-    }
-  }
-
-  function resetGraph() {
-    nodeEls.forEach((el) => {
-      el.style.opacity = '1';
-    });
-
-    edgeEls.forEach((el) => {
-      const inferred = el.getAttribute('data-edge-inferred') === 'true';
-      el.style.opacity = inferred ? '0.08' : '0.18';
-      el.setAttribute('stroke', edgeBaseColor);
-      el.setAttribute('stroke-width', inferred ? '0.7' : '1');
-    });
-
-    labelEls.forEach((el) => {
-      const slug = el.getAttribute('data-label');
-      const person = slug ? nodeMap.get(slug) : null;
-      if (!person) return;
-      el.style.opacity = person.weight >= 4 ? '0.45' : '0.25';
-    });
-
-    nodes.forEach((node) => {
-      const glow = nodeGlows.get(node.slug);
-      const ring = nodeRings.get(node.slug);
-      const focus = nodeFocuses.get(node.slug);
-      const core = nodeCores.get(node.slug);
-      if (glow) {
-        glow.setAttribute('r', String(4 + node.visualWeight * 1.6));
-        glow.setAttribute('fill-opacity', '0.06');
-      }
-      if (ring) {
-        ring.setAttribute('r', String(3 + node.visualWeight * 0.9));
-        ring.setAttribute('stroke-opacity', '0');
-      }
-      if (focus) {
-        focus.setAttribute('r', String(4.5 + node.visualWeight * 0.95));
-        focus.setAttribute('stroke-opacity', '0');
-      }
-      if (core) {
-        core.setAttribute('r', String(0.9 + node.visualWeight * 0.9));
-      }
-    });
-  }
-
-  function tickLayout() {
-    const entries = nodes.map((node) => ({
-      node,
-      pos: positionMap.get(node.slug),
-    }));
-
-    for (let i = 0; i < entries.length; i++) {
-      for (let j = i + 1; j < entries.length; j++) {
-        const a = entries[i];
-        const b = entries[j];
-        const dx = a.pos.x - b.pos.x;
-        const dy = a.pos.y - b.pos.y;
-        const distSq = dx * dx + dy * dy + 0.01;
-        const dist = Math.sqrt(distSq);
-        const force = 220 / distSq;
-        const fx = (dx / dist) * force;
-        const fy = (dy / dist) * force;
-        a.pos.vx += fx;
-        a.pos.vy += fy;
-        b.pos.vx -= fx;
-        b.pos.vy -= fy;
-      }
-    }
-
-    for (const edge of edgeList) {
-      const source = positionMap.get(edge.source);
-      const target = positionMap.get(edge.target);
-      if (!source || !target) continue;
-      const dx = target.x - source.x;
-      const dy = target.y - source.y;
-      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-      const desired = edge.inferred ? 85 : 60;
-      const strength = edge.inferred ? 0.0025 : 0.006;
-      const force = (dist - desired) * strength;
-      const fx = (dx / dist) * force;
-      const fy = (dy / dist) * force;
-      source.vx += fx;
-      source.vy += fy;
-      target.vx -= fx;
-      target.vy -= fy;
-    }
-
-    for (const { node, pos } of entries) {
-      const anchor = categoryCenters[node.category];
-      pos.vx += (anchor.x - pos.x) * 0.0005;
-      pos.vy += (anchor.y - pos.y) * 0.0005;
-      pos.vx += (width / 2 - pos.x) * 0.00005;
-      pos.vy += (height / 2 - pos.y) * 0.00005;
-      pos.vx *= 0.88;
-      pos.vy *= 0.88;
-      pos.x = Math.max(padding, Math.min(width - padding, pos.x + pos.vx));
-      pos.y = Math.max(padding, Math.min(height - padding, pos.y + pos.vy));
-    }
-  }
-
-  function renderLayout() {
-    for (const node of nodes) {
-      const pos = positionMap.get(node.slug);
-      const group = document.querySelector(`[data-node="${node.slug}"]`);
-      const glow = nodeGlows.get(node.slug);
-      const ring = nodeRings.get(node.slug);
-      const focus = nodeFocuses.get(node.slug);
-      const core = nodeCores.get(node.slug);
-      const label = document.querySelector(`[data-label="${node.slug}"]`);
-      if (!pos || !group || !glow || !ring || !focus || !core || !label)
-        continue;
-
-      glow.setAttribute('cx', pos.x);
-      glow.setAttribute('cy', pos.y);
-      ring.setAttribute('cx', pos.x);
-      ring.setAttribute('cy', pos.y);
-      focus.setAttribute('cx', pos.x);
-      focus.setAttribute('cy', pos.y);
-      core.setAttribute('cx', pos.x);
-      core.setAttribute('cy', pos.y);
-      label.setAttribute('x', pos.x);
-      label.setAttribute('y', pos.y + 18);
-    }
-
-    edgeEls.forEach((el) => {
-      const source = positionMap.get(el.getAttribute('data-edge-source'));
-      const target = positionMap.get(el.getAttribute('data-edge-target'));
-      if (!source || !target) return;
-      el.setAttribute('x1', source.x);
-      el.setAttribute('y1', source.y);
-      el.setAttribute('x2', target.x);
-      el.setAttribute('y2', target.y);
-    });
-  }
-
-  function settleLayout(iterations = 180) {
-    for (let i = 0; i < iterations; i++) {
-      tickLayout();
-    }
-    renderLayout();
-  }
-
-  function selectNode(slug) {
-    const person = nodeMap.get(slug);
-    if (!person) return;
-
-    const connected = new Set([slug]);
-    for (const edge of edgeList) {
-      if (edge.source === slug) connected.add(edge.target);
-      if (edge.target === slug) connected.add(edge.source);
-    }
-
-    nodeEls.forEach((el) => {
-      const active = connected.has(el.getAttribute('data-node') || '');
-      el.style.opacity = active ? '1' : '0.24';
-    });
-
-    edgeEls.forEach((el) => {
-      const source = el.getAttribute('data-edge-source');
-      const target = el.getAttribute('data-edge-target');
-      const active = source === slug || target === slug;
-      const inferred = el.getAttribute('data-edge-inferred') === 'true';
-      const activeColor =
-        source === slug
-          ? person.color
-          : target === slug
-            ? person.color
-            : edgeBaseColor;
-      el.style.opacity = active ? '0.72' : inferred ? '0.05' : '0.08';
-      el.setAttribute('stroke', active ? activeColor : edgeBaseColor);
-      el.setAttribute('stroke-width', active ? '1.8' : inferred ? '0.7' : '1');
-    });
-
-    labelEls.forEach((el) => {
-      const labelSlug = el.getAttribute('data-label') || '';
-      const active = connected.has(labelSlug);
-      el.style.opacity = active ? '0.92' : '0.02';
-    });
-
-    nodes.forEach((node) => {
-      const glow = nodeGlows.get(node.slug);
-      const ring = nodeRings.get(node.slug);
-      const focus = nodeFocuses.get(node.slug);
-      const core = nodeCores.get(node.slug);
-      const isSelected = node.slug === slug;
-      const isNeighbor = connected.has(node.slug) && !isSelected;
-      const isActive = isSelected || isNeighbor;
-      if (glow) {
-        glow.setAttribute(
-          'r',
-          String(
-            isActive
-              ? 8 + node.visualWeight * 2.1
-              : 4 + node.visualWeight * 1.6,
-          ),
-        );
-        glow.setAttribute('fill-opacity', isActive ? '0.16' : '0.06');
-      }
-      if (ring) {
-        ring.setAttribute(
-          'r',
-          String(
-            isActive
-              ? 3 + node.visualWeight * 0.9
-              : 3 + node.visualWeight * 0.9,
-          ),
-        );
-        ring.setAttribute('stroke-opacity', isActive ? '0.4' : '0');
-      }
-      if (focus) {
-        focus.setAttribute('stroke-opacity', isSelected ? '0.7' : '0');
-      }
-      if (core) {
-        core.setAttribute(
-          'r',
-          String(
-            isActive
-              ? 1.3 + node.visualWeight * 0.95
-              : 0.9 + node.visualWeight * 0.9,
-          ),
-        );
-      }
-    });
-
-    showDetail();
-
-    if (detailName) detailName.textContent = person.name;
-    if (detailRealName) {
-      if (person.research?.realName) {
-        detailRealName.textContent = person.research.realName;
-        detailRealName.classList.remove('hidden');
-      } else {
-        detailRealName.textContent = '';
-        detailRealName.classList.add('hidden');
-      }
-    }
-    if (detailCategory) {
-      detailCategory.textContent = `${categoryMeta[person.category].label} · signal ${person.weight}/5 · graph ${person.semantic?.graphWeight || person.weight}/5`;
-    }
-    if (detailSummary) {
-      detailSummary.textContent = person.research?.oneLine || person.summary;
-    }
-    if (detailPrimary) detailPrimary.href = person.links.primary;
-
-    renderTags(person);
-    renderLinks(person);
-    renderConnections(person);
-  }
-
-  nodeEls.forEach((el) => {
-    const slug = el.getAttribute('data-node');
-    if (!slug) return;
-
-    el.addEventListener('click', (event) => {
-      event.stopPropagation();
-      selectNode(slug);
-    });
-    el.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        selectNode(slug);
-      }
-    });
-  });
-
-  resetBtn?.addEventListener('click', () => {
-    resetViewBox();
-    resetGraph();
-    showEmpty();
-  });
-
-  graphSvg?.addEventListener(
-    'wheel',
-    (event) => {
-      event.preventDefault();
-      const point = eventToSvgPoint(event);
-      const zoomFactor = event.deltaY < 0 ? 0.9 : 1.1;
-      const nextWidth = Math.max(
-        320,
-        Math.min(width, currentView.width * zoomFactor),
-      );
-      const scale = nextWidth / currentView.width;
-      const nextHeight = currentView.height * scale;
-      const relX = (point.x - currentView.x) / currentView.width;
-      const relY = (point.y - currentView.y) / currentView.height;
-
-      currentView.x = point.x - relX * nextWidth;
-      currentView.y = point.y - relY * nextHeight;
-      currentView.width = nextWidth;
-      currentView.height = nextHeight;
-      clampView();
-      applyViewBox();
-    },
-    { passive: false },
-  );
-
-  graphSvg?.addEventListener('pointerdown', (event) => {
-    if (!graphSvg) return;
-    const onNode =
-      event.target instanceof Element && event.target.closest('[data-node]');
-    if (onNode) return;
-    pointerState = {
-      x: event.clientX,
-      y: event.clientY,
-      viewX: currentView.x,
-      viewY: currentView.y,
-    };
-    dragMoved = false;
-    graphSvg.setPointerCapture?.(event.pointerId);
-  });
-
-  graphSvg?.addEventListener('pointermove', (event) => {
-    if (!graphSvg || !pointerState) return;
-    const rect = graphSvg.getBoundingClientRect();
-    const dx =
-      ((event.clientX - pointerState.x) / rect.width) * currentView.width;
-    const dy =
-      ((event.clientY - pointerState.y) / rect.height) * currentView.height;
-    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
-      dragMoved = true;
-    }
-    if (!dragMoved) return;
-    currentView.x = pointerState.viewX - dx;
-    currentView.y = pointerState.viewY - dy;
-    clampView();
-    applyViewBox();
-  });
-
-  graphSvg?.addEventListener('pointerup', (event) => {
-    if (pointerState) {
-      try {
-        graphSvg.releasePointerCapture?.(event.pointerId);
-      } catch {}
-    }
-    setTimeout(() => {
-      dragMoved = false;
-    }, 0);
-    pointerState = null;
-  });
-
-  graphSvg?.addEventListener('pointerleave', () => {
-    pointerState = null;
-  });
-
-  graphSvg?.addEventListener('click', (event) => {
+  function initPeopleGraph() {
+    const svgEl = document.getElementById('people-graph');
+    const dataEl = document.getElementById('people-graph-data');
     if (
-      !dragMoved &&
-      (event.target === graphSvg || event.target === graphBackground)
+      !(svgEl instanceof SVGSVGElement) ||
+      !dataEl?.textContent ||
+      svgEl.dataset.peopleInit === '1'
     ) {
+      return;
+    }
+    // narrowing doesn't reach the hoisted helpers below, so bind the typed element
+    const graphSvg = svgEl;
+    graphSvg.dataset.peopleInit = '1';
+
+    const { nodes, categoryLabels } = JSON.parse(
+      dataEl.textContent,
+    ) as GraphPayload;
+
+    const nodeEls = Array.from(
+      graphSvg.querySelectorAll<SVGGElement>('[data-node]'),
+    );
+    const labelEls = Array.from(
+      graphSvg.querySelectorAll<SVGTextElement>('[data-label]'),
+    );
+    const edgeEls = Array.from(
+      graphSvg.querySelectorAll<SVGLineElement>(
+        '[data-edge-source][data-edge-target]',
+      ),
+    );
+
+    const nodeGlows = new Map<string, Element>();
+    const nodeRings = new Map<string, Element>();
+    const nodeFocuses = new Map<string, Element>();
+    const nodeCores = new Map<string, Element>();
+
+    for (const el of graphSvg.querySelectorAll('[data-node-glow]')) {
+      const slug = el.getAttribute('data-node-glow');
+      if (slug) nodeGlows.set(slug, el);
+    }
+    for (const el of graphSvg.querySelectorAll('[data-node-ring]')) {
+      const slug = el.getAttribute('data-node-ring');
+      if (slug) nodeRings.set(slug, el);
+    }
+    for (const el of graphSvg.querySelectorAll('[data-node-focus]')) {
+      const slug = el.getAttribute('data-node-focus');
+      if (slug) nodeFocuses.set(slug, el);
+    }
+    for (const el of graphSvg.querySelectorAll('[data-node-core]')) {
+      const slug = el.getAttribute('data-node-core');
+      if (slug) nodeCores.set(slug, el);
+    }
+
+    const neighborsBySlug = new Map<string, Set<string>>();
+    for (const edge of edgeEls) {
+      const source = edge.getAttribute('data-edge-source');
+      const target = edge.getAttribute('data-edge-target');
+      if (!source || !target) continue;
+      if (!neighborsBySlug.has(source)) neighborsBySlug.set(source, new Set());
+      if (!neighborsBySlug.has(target)) neighborsBySlug.set(target, new Set());
+      neighborsBySlug.get(source)!.add(target);
+      neighborsBySlug.get(target)!.add(source);
+    }
+
+    const detailName = document.getElementById('detail-name');
+    const detailRealName = document.getElementById('detail-real-name');
+    const detailCategory = document.getElementById('detail-category');
+    const detailSummary = document.getElementById('detail-summary');
+    const detailPrimary = document.getElementById(
+      'detail-primary',
+    ) as HTMLAnchorElement | null;
+    const detailTags = document.getElementById('detail-tags');
+    const detailLinks = document.getElementById('detail-links');
+    const detailConnections = document.getElementById('detail-connections');
+    const detailContent = document.getElementById('people-detail-content');
+    const emptyState = document.getElementById('people-empty-state');
+    const resetBtn = document.getElementById('graph-reset');
+    const graphBackground = document.getElementById('people-graph-bg');
+
+    const nodeMap = new Map(nodes.map((node) => [node.slug, node]));
+    const width = 1000;
+    const height = 620;
+    const edgeBaseColor = '#8c93b0';
+    const defaultView = { x: 0, y: 0, width, height };
+    const currentView = { ...defaultView };
+    let pointerState: {
+      x: number;
+      y: number;
+      viewX: number;
+      viewY: number;
+    } | null = null;
+    let dragMoved = false;
+
+    function showEmpty() {
+      detailContent?.classList.add('hidden');
+      emptyState?.classList.remove('hidden');
+    }
+
+    function showDetail() {
+      emptyState?.classList.add('hidden');
+      detailContent?.classList.remove('hidden');
+    }
+
+    function applyViewBox() {
+      graphSvg.setAttribute(
+        'viewBox',
+        `${currentView.x} ${currentView.y} ${currentView.width} ${currentView.height}`,
+      );
+    }
+
+    function clampView() {
+      if (currentView.width >= width) {
+        currentView.x = 0;
+        currentView.width = width;
+      } else {
+        currentView.x = Math.max(
+          0,
+          Math.min(width - currentView.width, currentView.x),
+        );
+      }
+
+      if (currentView.height >= height) {
+        currentView.y = 0;
+        currentView.height = height;
+      } else {
+        currentView.y = Math.max(
+          0,
+          Math.min(height - currentView.height, currentView.y),
+        );
+      }
+    }
+
+    function resetViewBox() {
+      currentView.x = defaultView.x;
+      currentView.y = defaultView.y;
+      currentView.width = defaultView.width;
+      currentView.height = defaultView.height;
+      applyViewBox();
+    }
+
+    function eventToSvgPoint(event: MouseEvent) {
+      const rect = graphSvg.getBoundingClientRect();
+      const relX = (event.clientX - rect.left) / rect.width;
+      const relY = (event.clientY - rect.top) / rect.height;
+      return {
+        x: currentView.x + relX * currentView.width,
+        y: currentView.y + relY * currentView.height,
+      };
+    }
+
+    function renderLinks(person: GraphNode) {
+      if (!detailLinks) return;
+      detailLinks.innerHTML = '';
+      const seen = new Set<string>();
+
+      for (const key of LINK_ORDER) {
+        const href = person.links?.[key];
+        if (!href || seen.has(href)) continue;
+        seen.add(href);
+
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className =
+          'border border-border text-muted text-[11px] px-2.5 py-1 rounded hover:text-heading hover:border-muted transition-colors';
+        a.textContent = LINK_LABELS[key];
+        detailLinks.appendChild(a);
+      }
+    }
+
+    function renderConnections(person: GraphNode) {
+      if (!detailConnections) return;
+      detailConnections.innerHTML = '';
+
+      const nearby = neighborsBySlug.get(person.slug);
+      if (!nearby) return;
+
+      for (const slug of nearby) {
+        const target = nodeMap.get(slug);
+        if (!target) continue;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className =
+          'bg-border px-2 py-0.5 rounded text-[11px] text-muted hover:text-heading transition-colors';
+        button.textContent = target.name;
+        button.addEventListener('click', () => selectNode(slug));
+        detailConnections.appendChild(button);
+      }
+    }
+
+    function renderTags(person: GraphNode) {
+      if (!detailTags) return;
+      detailTags.innerHTML = '';
+
+      for (const tag of person.tags || []) {
+        const span = document.createElement('span');
+        span.className =
+          'bg-border px-2 py-0.5 rounded text-[11px] text-muted';
+        span.textContent = tag;
+        detailTags.appendChild(span);
+      }
+    }
+
+    function resetGraph() {
+      for (const el of nodeEls) {
+        el.style.opacity = '1';
+      }
+
+      for (const el of edgeEls) {
+        const inferred = el.hasAttribute('data-edge-inferred');
+        el.style.opacity = inferred ? '0.08' : '0.18';
+        el.removeAttribute('stroke');
+        el.setAttribute('stroke-width', inferred ? '0.7' : '1');
+      }
+
+      for (const el of labelEls) {
+        const slug = el.getAttribute('data-label');
+        const person = slug ? nodeMap.get(slug) : null;
+        if (!person) continue;
+        el.style.opacity = person.weight >= 4 ? '0.45' : '0.25';
+      }
+
+      for (const node of nodes) {
+        const glow = nodeGlows.get(node.slug);
+        const ring = nodeRings.get(node.slug);
+        const focus = nodeFocuses.get(node.slug);
+        const core = nodeCores.get(node.slug);
+        if (glow) {
+          glow.setAttribute('r', String(4 + node.visualWeight * 1.6));
+          glow.setAttribute('fill-opacity', '0.06');
+        }
+        if (ring) {
+          ring.setAttribute('r', String(3 + node.visualWeight * 0.9));
+          ring.setAttribute('stroke-opacity', '0');
+        }
+        if (focus) {
+          focus.setAttribute('r', String(4.5 + node.visualWeight * 0.95));
+          focus.setAttribute('stroke-opacity', '0');
+        }
+        if (core) {
+          core.setAttribute('r', String(0.9 + node.visualWeight * 0.9));
+        }
+      }
+    }
+
+    function selectNode(slug: string) {
+      const person = nodeMap.get(slug);
+      if (!person) return;
+
+      const connected = new Set<string>([
+        slug,
+        ...(neighborsBySlug.get(slug) ?? []),
+      ]);
+
+      for (const el of nodeEls) {
+        const active = connected.has(el.getAttribute('data-node') || '');
+        el.style.opacity = active ? '1' : '0.24';
+      }
+
+      for (const el of edgeEls) {
+        const source = el.getAttribute('data-edge-source');
+        const target = el.getAttribute('data-edge-target');
+        const active = source === slug || target === slug;
+        const inferred = el.hasAttribute('data-edge-inferred');
+        el.style.opacity = active ? '0.72' : inferred ? '0.05' : '0.08';
+        el.setAttribute('stroke', active ? person.color : edgeBaseColor);
+        el.setAttribute('stroke-width', active ? '1.8' : inferred ? '0.7' : '1');
+      }
+
+      for (const el of labelEls) {
+        const labelSlug = el.getAttribute('data-label') || '';
+        const active = connected.has(labelSlug);
+        el.style.opacity = active ? '0.92' : '0.02';
+      }
+
+      for (const node of nodes) {
+        const glow = nodeGlows.get(node.slug);
+        const ring = nodeRings.get(node.slug);
+        const focus = nodeFocuses.get(node.slug);
+        const core = nodeCores.get(node.slug);
+        const isSelected = node.slug === slug;
+        const isNeighbor = connected.has(node.slug) && !isSelected;
+        const isActive = isSelected || isNeighbor;
+        if (glow) {
+          glow.setAttribute(
+            'r',
+            String(
+              isActive
+                ? 8 + node.visualWeight * 2.1
+                : 4 + node.visualWeight * 1.6,
+            ),
+          );
+          glow.setAttribute('fill-opacity', isActive ? '0.16' : '0.06');
+        }
+        if (ring) {
+          ring.setAttribute('stroke-opacity', isActive ? '0.4' : '0');
+        }
+        if (focus) {
+          focus.setAttribute('stroke-opacity', isSelected ? '0.7' : '0');
+        }
+        if (core) {
+          core.setAttribute(
+            'r',
+            String(
+              isActive
+                ? 1.3 + node.visualWeight * 0.95
+                : 0.9 + node.visualWeight * 0.9,
+            ),
+          );
+        }
+      }
+
+      showDetail();
+
+      if (detailName) detailName.textContent = person.name;
+      if (detailRealName) {
+        if (person.realName) {
+          detailRealName.textContent = person.realName;
+          detailRealName.classList.remove('hidden');
+        } else {
+          detailRealName.textContent = '';
+          detailRealName.classList.add('hidden');
+        }
+      }
+      if (detailCategory) {
+        detailCategory.textContent = `${categoryLabels[person.category]} · signal ${person.weight}/5 · graph ${person.graphWeight ?? person.weight}/5`;
+      }
+      if (detailSummary) {
+        detailSummary.textContent = person.summary;
+      }
+      if (detailPrimary) detailPrimary.href = person.links.primary;
+
+      renderTags(person);
+      renderLinks(person);
+      renderConnections(person);
+    }
+
+    for (const el of nodeEls) {
+      const slug = el.getAttribute('data-node');
+      if (!slug) continue;
+
+      el.addEventListener('click', (event) => {
+        event.stopPropagation();
+        selectNode(slug);
+      });
+      el.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectNode(slug);
+        }
+      });
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      resetViewBox();
       resetGraph();
       showEmpty();
-    }
-  });
+    });
 
-  applyViewBox();
-  settleLayout();
+    graphSvg.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        const point = eventToSvgPoint(event);
+        const zoomFactor = event.deltaY < 0 ? 0.9 : 1.1;
+        const nextWidth = Math.max(
+          320,
+          Math.min(width, currentView.width * zoomFactor),
+        );
+        const scale = nextWidth / currentView.width;
+        const nextHeight = currentView.height * scale;
+        const relX = (point.x - currentView.x) / currentView.width;
+        const relY = (point.y - currentView.y) / currentView.height;
+
+        currentView.x = point.x - relX * nextWidth;
+        currentView.y = point.y - relY * nextHeight;
+        currentView.width = nextWidth;
+        currentView.height = nextHeight;
+        clampView();
+        applyViewBox();
+      },
+      { passive: false },
+    );
+
+    graphSvg.addEventListener('pointerdown', (event) => {
+      const onNode =
+        event.target instanceof Element && event.target.closest('[data-node]');
+      if (onNode) return;
+      pointerState = {
+        x: event.clientX,
+        y: event.clientY,
+        viewX: currentView.x,
+        viewY: currentView.y,
+      };
+      dragMoved = false;
+      graphSvg.setPointerCapture?.(event.pointerId);
+    });
+
+    graphSvg.addEventListener('pointermove', (event) => {
+      if (!pointerState) return;
+      const rect = graphSvg.getBoundingClientRect();
+      const dx =
+        ((event.clientX - pointerState.x) / rect.width) * currentView.width;
+      const dy =
+        ((event.clientY - pointerState.y) / rect.height) * currentView.height;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        dragMoved = true;
+      }
+      if (!dragMoved) return;
+      currentView.x = pointerState.viewX - dx;
+      currentView.y = pointerState.viewY - dy;
+      clampView();
+      applyViewBox();
+    });
+
+    graphSvg.addEventListener('pointerup', (event) => {
+      if (pointerState) {
+        try {
+          graphSvg.releasePointerCapture?.(event.pointerId);
+        } catch {
+          // ignore if pointer capture was not active
+        }
+      }
+      setTimeout(() => {
+        dragMoved = false;
+      }, 0);
+      pointerState = null;
+    });
+
+    graphSvg.addEventListener('pointerleave', () => {
+      pointerState = null;
+    });
+
+    graphSvg.addEventListener('click', (event) => {
+      if (
+        !dragMoved &&
+        (event.target === graphSvg || event.target === graphBackground)
+      ) {
+        resetGraph();
+        showEmpty();
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', initPeopleGraph);
+  initPeopleGraph();
 </script>
