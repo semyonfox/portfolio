@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { markdownResponse } from '../lib/markdown';
 import {
   cv,
   formatAwardDates,
@@ -121,10 +122,4 @@ ${cv.leadership.description} Held three committee roles: ${roleHistory}.
 ${cv.interests.map((interest) => `- **${interest.label}:** ${textFor(interest.description, 'markdown')}`).join('\n')}
 `;
 
-export const GET: APIRoute = async () =>
-  new Response(md, {
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'x-markdown-tokens': String(Math.ceil(md.length / 4)),
-    },
-  });
+export const GET: APIRoute = async () => markdownResponse(md);

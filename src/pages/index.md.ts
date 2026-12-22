@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { markdownResponse } from '../lib/markdown';
 import { getCollection } from 'astro:content';
 import { sourceLine } from '../lib/source';
 
@@ -70,10 +71,5 @@ Discovery: \`Link: </.well-known/api-catalog>; rel="api-catalog"\` on every resp
 - GitHub: https://github.com/semyonfox
 `;
 
-  return new Response(md, {
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'x-markdown-tokens': String(Math.ceil(md.length / 4)),
-    },
-  });
+  return markdownResponse(md);
 };

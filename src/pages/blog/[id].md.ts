@@ -1,4 +1,5 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
+import { markdownResponse } from '../../lib/markdown';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -23,10 +24,5 @@ export const GET: APIRoute<{ post: CollectionEntry<'blog'> }> = async ({
 
   const md = fm + (post.body ?? '');
 
-  return new Response(md, {
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'x-markdown-tokens': String(Math.ceil(md.length / 4)),
-    },
-  });
+  return markdownResponse(md);
 };

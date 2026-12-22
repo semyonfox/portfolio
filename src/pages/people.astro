@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { categoryOrder, people, type PersonCategory } from '../data/people';
+import { categoryLabels, categoryOrder, people, type PersonCategory } from '../data/people';
+import { researchMap } from '../data/people-research';
 import semanticGraph from '../data/people-graph.json';
 
 type SemanticNode = {
@@ -11,92 +12,61 @@ type SemanticNode = {
   graphWeight: number;
 };
 
-interface Research {
-  slug: string;
-  name: string;
-  realName: string | null;
-  oneLine?: string;
-  bio?: string;
-  topics?: string[];
-  style?: string;
-  notable?: string[];
-  associatedWith?: string[];
-  sources?: string[];
-}
-
 const semanticNodes = semanticGraph.nodes as Record<
   string,
   SemanticNode | undefined
 >;
 
-const researchModules = import.meta.glob<Research>(
-  '../../data/people-research/*.json',
-  { eager: true, import: 'default' },
-);
-const researchMap: Record<string, Research> = {};
-for (const mod of Object.values(researchModules)) {
-  if (mod?.slug) researchMap[mod.slug] = mod;
-}
-
 const categoryMeta: Record<
   PersonCategory,
   {
-    label: string;
     blurb: string;
     cardClass: string;
     chipClass: string;
   }
 > = {
   dev: {
-    label: 'Dev / Software',
     blurb: 'tooling, programming taste, systems, and internet dev culture',
     cardClass: 'border-fox/20 bg-fox/[0.03]',
     chipClass: 'border-fox/25 bg-fox/[0.08] text-heading hover:bg-fox/[0.14]',
   },
   science: {
-    label: 'Math / Science / Engineering',
     blurb: 'channels that make hard things feel intuitive instead of distant',
     cardClass: 'border-sky-500/20 bg-sky-500/[0.03]',
     chipClass:
       'border-sky-500/25 bg-sky-500/[0.08] text-heading hover:bg-sky-500/[0.14]',
   },
   hardware: {
-    label: 'Hardware / Maker / Tech',
     blurb: 'pcs, hardware reviews, clean builds, and hands-on making',
     cardClass: 'border-emerald-500/20 bg-emerald-500/[0.03]',
     chipClass:
       'border-emerald-500/25 bg-emerald-500/[0.08] text-heading hover:bg-emerald-500/[0.14]',
   },
   swimming: {
-    label: 'Swimming / Sport',
     blurb: 'people i watch for race craft, speed, consistency, and standards',
     cardClass: 'border-cyan-500/20 bg-cyan-500/[0.03]',
     chipClass:
       'border-cyan-500/25 bg-cyan-500/[0.08] text-heading hover:bg-cyan-500/[0.14]',
   },
   games: {
-    label: 'Games / Internet',
     blurb: 'game design, minecraft orbit, and internet chaos',
     cardClass: 'border-violet-500/20 bg-violet-500/[0.03]',
     chipClass:
       'border-violet-500/25 bg-violet-500/[0.08] text-heading hover:bg-violet-500/[0.14]',
   },
   creative: {
-    label: 'Film / Creative',
     blurb: 'editing, production, storytelling, and polished creator craft',
     cardClass: 'border-amber-500/20 bg-amber-500/[0.03]',
     chipClass:
       'border-amber-500/25 bg-amber-500/[0.08] text-heading hover:bg-amber-500/[0.14]',
   },
   chess: {
-    label: 'Chess',
     blurb: 'competitive thinking, explanation, and pattern recognition',
     cardClass: 'border-red-500/20 bg-red-500/[0.03]',
     chipClass:
       'border-red-500/25 bg-red-500/[0.08] text-heading hover:bg-red-500/[0.14]',
   },
   comedy: {
-    label: 'Comedy / Entertainment',
     blurb: 'stuff that is just fun, sharp, or entertainingly unhinged',
     cardClass: 'border-zinc-500/20 bg-zinc-500/[0.03]',
     chipClass:
@@ -287,10 +257,6 @@ const gridPath = [
   ...Array.from({ length: 13 }, (_, i) => `M0 ${i * 50}H${GRAPH_WIDTH}`),
 ].join('');
 
-const categoryLabels = Object.fromEntries(
-  categoryOrder.map((category) => [category, categoryMeta[category].label]),
-) as Record<PersonCategory, string>;
-
 // Slim client payload: only fields read by the interactive graph detail panel
 const clientGraphData = JSON.stringify({
   nodes: graphNodes.map((node) => ({
@@ -469,7 +435,7 @@ const clientGraphData = JSON.stringify({
                     class="w-2 h-2 rounded-full shrink-0"
                     style={`background:${graphColors[category]}`}
                   />
-                  <span class="text-muted">{categoryMeta[category].label}</span>
+                  <span class="text-muted">{categoryLabels[category]}</span>
                   <span class="text-dim ml-auto tabular-nums">
                     {grouped[category].length}
                   </span>
@@ -552,7 +518,7 @@ const clientGraphData = JSON.stringify({
                 style={`background:${graphColors[category]}`}
               />
               <div class="flex-1 min-w-0">
-                <h2 class="type-panel-title">{categoryMeta[category].label}</h2>
+                <h2 class="type-panel-title">{categoryLabels[category]}</h2>
                 <p class="text-dim text-sm mt-0.5">
                   {categoryMeta[category].blurb}
                 </p>

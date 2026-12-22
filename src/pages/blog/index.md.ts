@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { markdownResponse } from '../../lib/markdown';
 import { getCollection } from 'astro:content';
 
 const fmtDate = (s: string) =>
@@ -25,10 +26,5 @@ ${posts
   .join('\n\n')}
 `;
 
-  return new Response(md, {
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'x-markdown-tokens': String(Math.ceil(md.length / 4)),
-    },
-  });
+  return markdownResponse(md);
 };
