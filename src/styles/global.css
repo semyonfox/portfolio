@@ -29,6 +29,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* clears the sticky header so anchors and focused controls aren't hidden under it */
+    scroll-padding-top: 5.5rem;
   }
 
   body {
@@ -154,12 +156,13 @@
     letter-spacing: 0;
   }
 
+  /* fox and muted text are ~1:1 in luminance, so links need the underline at rest */
   .type-prose a {
-    @apply text-fox;
+    @apply text-fox underline decoration-fox/40 underline-offset-2;
   }
 
   .type-prose a:hover {
-    text-decoration-line: underline;
+    @apply decoration-fox;
   }
 
   .type-prose ul,
@@ -206,7 +209,7 @@
     cursor: grab;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    touch-action: pan-x pan-y;
+    touch-action: manipulation;
   }
 
   .diagram-viewer__viewport::-webkit-scrollbar,

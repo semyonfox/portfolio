@@ -172,7 +172,7 @@ const navLinks = [
                     'flex min-h-11 items-center transition-colors',
                     currentPath === link.href ||
                     (link.href !== '/' && currentPath.startsWith(link.href))
-                      ? 'text-fox'
+                      ? 'text-fox font-semibold before:mr-2 before:h-4 before:w-0.5 before:rounded-full before:bg-fox'
                       : 'text-muted hover:text-heading',
                   ]}
                   aria-current={
@@ -202,15 +202,18 @@ const navLinks = [
     >
       <div class="max-w-6xl mx-auto px-6 py-16">
         <div class="grid md:grid-cols-2 gap-12">
-          <div id="contact" class="scroll-mt-24">
+          <div id="contact">
             <h2 class="type-section-title mb-4">Get in touch</h2>
             <p class="type-body mb-6">
               Have a question or want to collaborate? Send me a message.
             </p>
+            <!-- data-astro-reload keeps ClientRouter from also posting the form as a page navigation,
+                 which sent every message twice. without js it still posts natively -->
             <form
               id="contact-form"
               action="/api/contact"
               method="POST"
+              data-astro-reload
               class="space-y-4"
             >
               <label class="sr-only" for="contact-name">Your name</label>
@@ -321,7 +324,7 @@ const navLinks = [
             <p class="text-dim text-xs">Counts are off unless configured. This choice lasts until reload.</p>
             <p class="text-dim text-xs mt-8">
               &copy; 2026 Semyon Fox &middot;
-              <a href="/privacy" class="hover:text-heading transition-colors">
+              <a href="/privacy" class="underline underline-offset-2 hover:text-heading transition-colors">
                 privacy
               </a>
             </p>
@@ -330,7 +333,7 @@ const navLinks = [
       </div>
     </footer>
 
-    {showChatbot && <Chatbot client:idle />}
+    {showChatbot && <Chatbot client:idle transition:persist="chatbot" />}
 
     <script>
       import { track, trackError, setTelemetryDisabled, telemetryDisabled } from '../lib/track';
@@ -369,8 +372,9 @@ const navLinks = [
         }
 
         form.setAttribute('aria-busy', 'true');
+        // aria-disabled rather than disabled, which would drop keyboard focus to <body>
         if (button) {
-          button.disabled = true;
+          button.setAttribute('aria-disabled', 'true');
           button.textContent = 'Sending…';
         }
         if (status) status.textContent = 'Sending your message…';
@@ -410,7 +414,7 @@ const navLinks = [
           window.clearTimeout(timeout);
           form.removeAttribute('aria-busy');
           if (button) {
-            button.disabled = false;
+            button.removeAttribute('aria-disabled');
             button.textContent = 'Send message';
           }
         }
@@ -419,29 +423,44 @@ const navLinks = [
 
     <script>
       // query the current menu after every client-side page swap
+      const menuParts = () => {
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        return btn && menu ? { btn, menu } : undefined;
+      };
+      const closeMenu = (parts: { btn: HTMLElement; menu: HTMLElement }) => {
+        parts.btn.setAttribute('aria-expanded', 'false');
+        parts.menu.classList.add('hidden');
+      };
+      const menuOpen = (parts: { btn: HTMLElement }) =>
+        parts.btn.getAttribute('aria-expanded') === 'true';
+
       document.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        if (!btn || !menu) return;
+        const parts = menuParts();
+        if (!parts) return;
         if (target.closest('#mobile-menu-btn')) {
-          const expanded = btn.getAttribute('aria-expanded') === 'true';
-          btn.setAttribute('aria-expanded', String(!expanded));
-          menu.classList.toggle('hidden');
-        } else if (target.closest('#mobile-menu a')) {
-          btn.setAttribute('aria-expanded', 'false');
-          menu.classList.add('hidden');
+          parts.btn.setAttribute('aria-expanded', String(!menuOpen(parts)));
+          parts.menu.classList.toggle('hidden');
+        } else if (target.closest('#mobile-menu a') || !target.closest('header')) {
+          closeMenu(parts);
+        }
+      });
+      // the open menu covers most of a phone screen, so tabbing past it must close it
+      document.addEventListener('focusin', (event) => {
+        const parts = menuParts();
+        if (!parts || !menuOpen(parts)) return;
+        if (event.target instanceof Node && !parts.btn.closest('header')?.contains(event.target)) {
+          closeMenu(parts);
         }
       });
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-        if (!btn || !menu || btn.getAttribute('aria-expanded') !== 'true') return;
-        btn.setAttribute('aria-expanded', 'false');
-        menu.classList.add('hidden');
-        btn.focus();
+        const parts = menuParts();
+        if (!parts || !menuOpen(parts)) return;
+        closeMenu(parts);
+        parts.btn.focus();
       });
     </script>
   </body>

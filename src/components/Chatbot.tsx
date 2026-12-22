@@ -30,7 +30,7 @@ const RATE_LIMIT_MSGS = [
 
 // shown on server errors (500, timeouts, network issues)
 const ERROR_MSGS = [
-  "my brain isn't available right now - try again in a moment.",
+  "my brain isn't available right now - try again in a moment",
   'the server tripped over a cable, try again in a sec',
   'sorry, gone for a coffee - try again soon',
   'sorry, 500 found. emergency debugging, brb',
@@ -102,14 +102,16 @@ export default function Chatbot() {
     setInput('');
     setLoading(true);
     setFailure('');
+    // the send button disables while loading, so keep focus inside the dialog
+    inputRef.current?.focus();
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 30000);
     const fail = (content: string) => {
       trackError('request_failed', 'popup');
-      setFailure(
-        `No reply arrived. Check the message below and send again to retry. ${content}`,
-      );
+      // drop the unanswered message so a retry doesn't send or show it twice
+      setMessages((prev) => prev.filter((message) => message !== userMsg));
+      setFailure(content);
       setInput((current) => current || text);
     };
 
@@ -124,12 +126,12 @@ export default function Chatbot() {
       if (res.status === 429) {
         const msg =
           RATE_LIMIT_MSGS[Math.floor(Math.random() * RATE_LIMIT_MSGS.length)];
-        fail(msg);
+        fail(`${msg}. Your message is back in the box below.`);
         return;
       }
       if (!res.ok) {
         const msg = ERROR_MSGS[Math.floor(Math.random() * ERROR_MSGS.length)];
-        fail(msg);
+        fail(`No reply arrived: ${msg}`);
         return;
       }
       const data: unknown = await res.json();
@@ -148,8 +150,8 @@ export default function Chatbot() {
       const msg = ERROR_MSGS[Math.floor(Math.random() * ERROR_MSGS.length)];
       fail(
         controller.signal.aborted
-          ? 'that took too long. try sending again.'
-          : msg,
+          ? 'That took too long. Send again to retry.'
+          : `No reply arrived: ${msg}`,
       );
     } finally {
       window.clearTimeout(timeout);
