@@ -3,7 +3,7 @@ title: 'Foghlaim'
 description: 'An Irish-learning app with saved lessons, graded exercises and scheduled vocabulary review.'
 tags: ['TypeScript', 'Next.js', 'PostgreSQL', 'Irish']
 category: 'personal'
-private: true
+source: private
 order: 14
 ---
 

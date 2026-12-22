@@ -4,7 +4,7 @@ description: 'A Go CLI that reconciles coding-agent usage logs and reports token
 tags: ['Go', 'SQLite', 'JSONL', 'CLI']
 category: 'personal'
 spotlight: true
-github: 'https://github.com/semyonfox/tokentelemetry'
+source: 'https://github.com/semyonfox/tokentelemetry'
 order: 8
 ---
 

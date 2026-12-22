@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { sourceLine } from '../lib/source';
 
 const fmtDate = (s: string) =>
   new Date(s).toLocaleDateString('en-IE', {
@@ -34,7 +35,7 @@ JavaScript, TypeScript, React, Next.js, Node.js/Express, Java, Python, Rust, C, 
 
 **${featured.data.title}** — ${featured.data.description}
 
-Stack: ${featured.data.tags.join(', ')}${featured.data.github && !featured.data.private ? `\nGitHub: ${featured.data.github}` : ''}${featured.data.github && featured.data.private ? '\nSource: private repository' : ''}${featured.data.live ? `\nLive: ${featured.data.live}` : ''}
+Stack: ${featured.data.tags.join(', ')}${featured.data.source ? `\n${sourceLine(featured.data.source)}` : ''}${featured.data.live ? `\nLive: ${featured.data.live}` : ''}
 
 ## What I've been up to
 
