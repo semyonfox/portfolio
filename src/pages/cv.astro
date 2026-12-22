@@ -41,7 +41,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
           href={defaultDownload.href}
           download={defaultDownload.filename}
           class="inline-flex min-h-10 min-w-32 items-center justify-between gap-3 rounded-l-lg border border-border border-r-0 bg-surface/60 px-3.5 py-2 font-medium tracking-[0.01em] text-heading transition-colors group-hover:border-muted group-hover:bg-heading/[0.03]"
-          aria-label={`Download CV as ${defaultDownload.badge}`}
+          aria-label={`Download ${defaultDownload.badge} CV`}
           data-cv-download-link
         >
           <span>Download</span>
@@ -54,6 +54,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
           class="inline-flex min-h-10 w-10 items-center justify-center rounded-r-lg border border-border bg-surface/60 text-muted transition-colors group-hover:border-muted group-hover:bg-heading/[0.03] hover:text-heading"
           aria-label="Choose CV format"
           aria-expanded="false"
+          aria-controls="cv-format-menu"
           data-cv-menu-toggle
         >
           <svg
@@ -73,6 +74,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
         </button>
         <div
           class="absolute inset-x-0 top-full z-20 mt-2 hidden overflow-hidden rounded-lg border border-border bg-surface shadow-xl shadow-black/20"
+          id="cv-format-menu"
           data-cv-menu
         >
           <button
@@ -366,7 +368,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
         wrapper.dataset.cvFormat = activeFormat;
         link.href = download.href;
         link.download = download.filename;
-        link.setAttribute('aria-label', `Download CV as ${download.badge}`);
+        link.setAttribute('aria-label', `Download ${download.badge} CV`);
         link.innerHTML = renderDownloadLabel(download.badge);
 
         if (option instanceof HTMLButtonElement) {
@@ -393,6 +395,8 @@ const previousLeadershipRoles = cv.leadership.roleHistory
           if (option instanceof HTMLButtonElement) {
             setFormat(option.dataset.cvOption === 'zip' ? 'zip' : 'pdf');
             setMenuOpen(false);
+            // the option just got hidden, so keep focus on the link it changed
+            if (link instanceof HTMLAnchorElement) link.focus();
           }
         });
 
@@ -409,9 +413,10 @@ const previousLeadershipRoles = cv.leadership.roleHistory
         document.addEventListener(
           'keydown',
           (event) => {
-            if (event.key === 'Escape') {
-              setMenuOpen(false);
-            }
+            if (event.key !== 'Escape') return;
+            if (toggle.getAttribute('aria-expanded') !== 'true') return;
+            setMenuOpen(false);
+            toggle.focus();
           },
           { signal },
         );
