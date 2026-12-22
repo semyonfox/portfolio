@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 
-const md = `# 404 — not found
+const md = `# 404: not found
 
 Nothing here. Try one of these:
 

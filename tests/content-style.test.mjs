@@ -24,6 +24,24 @@ void test('content prose has no em dashes or semicolons', () => {
   assert.deepEqual(hits, []);
 });
 
+// templates wrap the prose above, so they need the same rule. semicolons are syntax there
+void test('site templates and api docs have no em dashes', () => {
+  const src = new URL('../src/', import.meta.url).pathname;
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.(astro|tsx?|json)$/.test(file))
+    .map((file) => `src/${file}`);
+  const hits = [];
+  for (const file of [...files, 'api/openapi.json']) {
+    const path = new URL(`../${file}`, import.meta.url);
+    readFileSync(path, 'utf8')
+      .split('\n')
+      .forEach((line, index) => {
+        if (/—|\\u2014|&mdash;/.test(line)) hits.push(`${file}:${index + 1}`);
+      });
+  }
+  assert.deepEqual(hits, [], 'Use a comma, colon or full stop instead.');
+});
+
 void test('body does not open by repeating the frontmatter description', () => {
   const repeats = [];
   for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
