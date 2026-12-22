@@ -46,6 +46,17 @@ export const categoryOrder: PersonCategory[] = [
   'comedy',
 ];
 
+export const categoryLabels: Record<PersonCategory, string> = {
+  dev: 'Dev / Software',
+  science: 'Math / Science / Engineering',
+  hardware: 'Hardware / Maker / Tech',
+  swimming: 'Swimming / Sport',
+  games: 'Games / Internet',
+  creative: 'Film / Creative',
+  chess: 'Chess',
+  comedy: 'Comedy / Entertainment',
+};
+
 type RawPerson = Omit<Person, 'summary' | 'links'> & {
   summary?: string;
   links?: Partial<PersonLinks>;

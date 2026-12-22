@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { markdownResponse } from '../lib/markdown';
 
 const md = `# 404 — not found
 
@@ -11,11 +12,4 @@ Nothing here. Try one of these:
 - [Chat API docs](https://semyon.ie/docs/chat-api)
 `;
 
-export const GET: APIRoute = async () =>
-  new Response(md, {
-    status: 404,
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'x-markdown-tokens': String(Math.ceil(md.length / 4)),
-    },
-  });
+export const GET: APIRoute = async () => markdownResponse(md);

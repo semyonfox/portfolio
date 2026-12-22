@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { markdownResponse } from '../lib/markdown';
 import { getCollection } from 'astro:content';
 import { selectedProjectIds } from '../data/project-display';
 
@@ -99,10 +100,5 @@ ${personal.map(renderProject).join('\n\n')}
 ${academic.map(renderProject).join('\n\n')}
 `;
 
-  return new Response(markdown, {
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'x-markdown-tokens': String(Math.ceil(markdown.length / 4)),
-    },
-  });
+  return markdownResponse(markdown);
 };
