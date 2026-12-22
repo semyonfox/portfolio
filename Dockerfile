@@ -12,7 +12,7 @@ RUN find dist -type f -size +1k \( -name '*.html' -o -name '*.css' -o -name '*.j
       -o -name '*.webmanifest' -o -name '*.wasm' -o -name '*.data' \) \
       -exec gzip -9 -k -n {} +
 
-FROM nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+FROM nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 RUN apk add --no-cache wget
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
