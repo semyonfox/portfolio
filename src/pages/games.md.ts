@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { sourceLine } from '../lib/source';
 
 export const GET: APIRoute = async () => {
   const games = (await getCollection('games')).sort(
@@ -13,8 +14,7 @@ Games, simulations, and interactive experiments. ${games.length} entries.
 ${games
   .map((g) => {
     const links = [
-      g.data.github && !g.data.private ? `GitHub: ${g.data.github}` : null,
-      g.data.github && g.data.private ? 'Source: private repository' : null,
+      g.data.source ? sourceLine(g.data.source) : null,
       g.data.embed ? `Play: /games#${g.id}` : null,
       g.data.noEmbed ? `Availability: ${g.data.noEmbed}` : null,
     ]

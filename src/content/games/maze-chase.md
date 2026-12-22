@@ -2,7 +2,7 @@
 title: 'A* Maze Chase'
 description: 'Mouse-controlled maze game where a pathfinding enemy pursues the player.'
 tech: 'Java (Swing)'
-github: 'https://github.com/semyonfox/astar-maze-chase'
+source: 'https://github.com/semyonfox/astar-maze-chase'
 embed: '/games/astar-maze-chase/index.html'
 download: '/games/downloads/astar-maze-chase-desktop.zip'
 displayWidth: 1280

@@ -3,7 +3,7 @@ title: 'Fox Focus'
 description: 'A self-hosted task and calendar app with local planning, reminders and Google Tasks updates.'
 tags: ['TypeScript', 'SQLite', 'Google Tasks']
 category: 'personal'
-github: 'https://github.com/semyonfox/fox-focus'
+source: 'https://github.com/semyonfox/fox-focus'
 order: 13
 ---
 

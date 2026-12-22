@@ -3,7 +3,7 @@ title: 'CareerLoop'
 description: 'A hackathon career platform that builds a profile from your CV and GitHub, explains its job matches and drafts CVs from evidence.'
 tags: ['TypeScript', 'React', 'TanStack Start', 'Supabase', 'Claude', 'Lovable']
 category: 'personal'
-private: true
+source: private
 live: 'https://career-bloom-ai-82.lovable.app'
 spotlight: true
 order: 9

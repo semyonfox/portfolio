@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { sourceLine } from '../lib/source';
 import { selectedProjectIds } from '../data/project-display';
 
 export const GET: APIRoute = async () => {
@@ -32,12 +33,7 @@ export const GET: APIRoute = async () => {
 
   const renderProject = (project: (typeof projects)[number]) => {
     const links = [
-      project.data.github && !project.data.private
-        ? `GitHub: ${project.data.github}`
-        : null,
-      project.data.github && project.data.private
-        ? 'Source: private repository'
-        : null,
+      project.data.source ? sourceLine(project.data.source) : null,
       project.data.live ? `Live: ${project.data.live}` : null,
       project.data.demo ? `Demo: ${project.data.demo}` : null,
     ]
@@ -58,9 +54,7 @@ export const GET: APIRoute = async () => {
   const renderGame = (game: (typeof games)[number]) => {
     const links = [
       game.data.embed ? `Open: /games#${game.id}` : null,
-      game.data.github && !game.data.private
-        ? `GitHub: ${game.data.github}`
-        : null,
+      game.data.source ? sourceLine(game.data.source) : null,
       game.data.noEmbed ? `Availability: ${game.data.noEmbed}` : null,
     ]
       .filter(Boolean)

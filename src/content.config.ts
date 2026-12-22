@@ -2,6 +2,9 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+// one field, so a page can't link a private repo by forgetting to check a flag
+const source = z.union([z.literal('private'), z.url()]).optional();
+
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
@@ -16,13 +19,12 @@ const blog = defineCollection({
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
-    z.object({
+    z.strictObject({
       title: z.string(),
       description: z.string(),
       tags: z.array(z.string()),
       category: z.enum(['personal', 'academic']).default('personal'),
-      github: z.string().optional(),
-      private: z.boolean().default(false),
+      source,
       live: z.string().optional(),
       demo: z.string().optional(),
       downloads: z
@@ -37,12 +39,11 @@ const projects = defineCollection({
 
 const games = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/games' }),
-  schema: z.object({
+  schema: z.strictObject({
     title: z.string(),
     description: z.string(),
     tech: z.string(),
-    github: z.string().optional(),
-    private: z.boolean().default(false),
+    source,
     embed: z.string().optional(),
     noEmbed: z.string().optional(),
     download: z.string().optional(),

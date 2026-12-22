@@ -6,8 +6,7 @@ category: 'personal'
 image: '../../assets/projects/swim-monitor.webp'
 spotlight: true
 live: 'https://swim.semyon.ie'
-github: 'https://github.com/semyonfox/swim'
-private: true
+source: private
 order: 2
 ---
 

@@ -4,7 +4,7 @@ description: 'A real-time Irish Rail pipeline that polls train positions every t
 tags: ['Python', 'TimescaleDB', 'Docker Compose', 'Data Pipelines']
 category: 'personal'
 spotlight: true
-github: 'https://github.com/semyonfox/irish-rail-nabber'
+source: 'https://github.com/semyonfox/irish-rail-nabber'
 order: 7
 ---
 

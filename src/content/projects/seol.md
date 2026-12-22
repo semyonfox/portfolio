@@ -3,7 +3,7 @@ title: 'Seol'
 description: 'A Go service and CLI for sharing HTML reports and static sites through temporary links.'
 tags: ['Go', 'SQLite', 'Docker', 'Security']
 category: 'personal'
-github: 'https://github.com/semyonfox/seol'
+source: 'https://github.com/semyonfox/seol'
 live: 'https://seol.semyon.ie/'
 downloads:
   - label: 'Linux x64 CLI'

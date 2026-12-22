@@ -129,12 +129,12 @@ const gameLabel = (id: string) =>
                   {project.data.downloads.length > 0 && (
                     <a href={`/projects/${project.id}#project-downloads`}>downloads &darr;</a>
                   )}
-                  {project.data.github &&
-                    (project.data.private ? (
+                  {project.data.source &&
+                    (project.data.source === 'private' ? (
                       <span>private source</span>
                     ) : (
                       <a
-                        href={project.data.github}
+                        href={project.data.source}
                         target="_blank"
                         rel="noopener noreferrer">source &nearr;</a
                       >
@@ -199,10 +199,9 @@ const gameLabel = (id: string) =>
                       download {game.data.download.endsWith('.zip') ? 'desktop ZIP' : 'JAR'} &darr;
                     </a>
                   )}
-                  {game.data.github &&
-                    !game.data.private && (
+                  {game.data.source && game.data.source !== 'private' && (
                       <a
-                        href={game.data.github}
+                        href={game.data.source}
                         target="_blank"
                         rel="noopener noreferrer">source &nearr;</a>
                     )}
@@ -266,12 +265,12 @@ const gameLabel = (id: string) =>
                       {project.data.downloads.length > 0 && (
                         <a href={`/projects/${project.id}#project-downloads`}>downloads &darr;</a>
                       )}
-                      {project.data.github &&
-                        (project.data.private ? (
+                      {project.data.source &&
+                        (project.data.source === 'private' ? (
                           <span>private source</span>
                         ) : (
                           <a
-                            href={project.data.github}
+                            href={project.data.source}
                             target="_blank"
                             rel="noopener noreferrer">source &nearr;</a
                           >

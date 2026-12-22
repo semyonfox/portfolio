@@ -42,8 +42,7 @@ const gamePreviewClass: Record<string, string> = {
             data-game-title={game.data.title}
             data-game-description={game.data.description}
             data-game-tech={game.data.tech}
-            data-game-github={game.data.private ? '' : game.data.github || ''}
-            data-game-private={game.data.private ? 'true' : 'false'}
+            data-game-source={game.data.source}
             data-game-embed={game.data.embed || ''}
             data-game-noembed={game.data.noEmbed || ''}
             data-game-download={game.data.download || ''}
@@ -578,10 +577,11 @@ const gamePreviewClass: Record<string, string> = {
       if (description) description.textContent = card.dataset.gameDescription || '';
       if (tech) tech.textContent = card.dataset.gameTech || '';
 
-      const isPrivate = card.dataset.gamePrivate === 'true';
+      const source = card.dataset.gameSource;
+      const isPrivate = source === 'private';
       privateRepo?.classList.toggle('hidden', !isPrivate);
-      githubLink?.classList.toggle('hidden', isPrivate || !card.dataset.gameGithub);
-      if (githubLink && card.dataset.gameGithub) githubLink.href = card.dataset.gameGithub;
+      githubLink?.classList.toggle('hidden', isPrivate || !source);
+      if (githubLink && source && !isPrivate) githubLink.href = source;
 
       downloadLink?.classList.toggle('hidden', !card.dataset.gameDownload);
       if (downloadLink && card.dataset.gameDownload) {
