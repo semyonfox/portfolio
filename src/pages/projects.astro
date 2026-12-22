@@ -289,41 +289,46 @@ const gameLabel = (id: string) =>
 </Layout>
 
 <script>
-  const search = document.querySelector<HTMLInputElement>('#project-search');
-  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-project-filter]')];
-  const items = [...document.querySelectorAll<HTMLElement>('[data-project-item]')];
-  const groups = [...document.querySelectorAll<HTMLElement>('[data-project-group]')];
-  const sections = [...document.querySelectorAll<HTMLElement>('[data-project-section]')];
-  const results = document.querySelector<HTMLElement>('#project-results');
-  let activeFilter = 'all';
+  function initProjectFinder() {
+    const search = document.querySelector<HTMLInputElement>('#project-search');
+    if (!search) return;
+    const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-project-filter]')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-project-item]')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-project-group]')];
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-project-section]')];
+    const results = document.querySelector<HTMLElement>('#project-results');
+    let activeFilter = 'all';
 
-  const updateProjects = () => {
-    const query = search?.value.trim().toLowerCase() ?? '';
-    let count = 0;
-    for (const item of items) {
-      const matchesText = item.dataset.search?.includes(query) ?? false;
-      const matchesFilter = activeFilter === 'all' || item.dataset[activeFilter] === 'true';
-      item.hidden = !(matchesText && matchesFilter);
-      if (!item.hidden) count++;
-    }
-    for (const group of groups) {
-      group.hidden = !group.querySelector('[data-project-item]:not([hidden])');
-    }
-    for (const section of sections) {
-      section.hidden = !section.querySelector('[data-project-item]:not([hidden])');
-    }
-    if (results) results.textContent = `${count} ${count === 1 ? 'result' : 'results'}`;
-  };
-
-  search?.addEventListener('input', updateProjects);
-  for (const filter of filters) {
-    filter.addEventListener('click', () => {
-      activeFilter = filter.dataset.projectFilter ?? 'all';
-      for (const button of filters) {
-        button.setAttribute('aria-pressed', String(button === filter));
+    const updateProjects = () => {
+      const query = search.value.trim().toLowerCase();
+      let count = 0;
+      for (const item of items) {
+        const matchesText = item.dataset.search?.includes(query) ?? false;
+        const matchesFilter = activeFilter === 'all' || item.dataset[activeFilter] === 'true';
+        item.hidden = !(matchesText && matchesFilter);
+        if (!item.hidden) count++;
       }
-      updateProjects();
-    });
+      for (const group of groups) {
+        group.hidden = !group.querySelector('[data-project-item]:not([hidden])');
+      }
+      for (const section of sections) {
+        section.hidden = !section.querySelector('[data-project-item]:not([hidden])');
+      }
+      if (results) results.textContent = `${count} ${count === 1 ? 'result' : 'results'}`;
+    };
+
+    search.addEventListener('input', updateProjects);
+    for (const filter of filters) {
+      filter.addEventListener('click', () => {
+        activeFilter = filter.dataset.projectFilter ?? 'all';
+        for (const button of filters) {
+          button.setAttribute('aria-pressed', String(button === filter));
+        }
+        updateProjects();
+      });
+    }
+    updateProjects();
   }
-  updateProjects();
+
+  document.addEventListener('astro:page-load', initProjectFinder);
 </script>
