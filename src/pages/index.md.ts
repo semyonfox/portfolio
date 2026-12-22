@@ -33,7 +33,7 @@ JavaScript, TypeScript, React, Next.js, Node.js/Express, Java, Python, Rust, C, 
 
 ## Featured project
 
-**${featured.data.title}** — ${featured.data.description}
+**${featured.data.title}**: ${featured.data.description}
 
 Stack: ${featured.data.tags.join(', ')}${featured.data.source ? `\n${sourceLine(featured.data.source)}` : ''}${featured.data.live ? `\nLive: ${featured.data.live}` : ''}
 
@@ -46,16 +46,16 @@ Stack: ${featured.data.tags.join(', ')}${featured.data.source ? `\n${sourceLine(
 
 ## Recent
 
-- Latest blog: [${posts[0].data.title}](/blog/${posts[0].id}) — ${fmtDate(posts[0].data.date)}
+- Latest blog: [${posts[0].data.title}](/blog/${posts[0].id}), ${fmtDate(posts[0].data.date)}
 - Latest game: ${games[0].data.title} (${games[0].data.tech})
 
 ## Pages
 
-- [/projects](https://semyon.ie/projects) — ${projects.length} projects
-- [/blog](https://semyon.ie/blog) — ${posts.length} posts
-- [/games](https://semyon.ie/games) — ${games.length} games
-- [/cv](https://semyon.ie/cv) — full CV (PDF at /cv.pdf)
-- [/docs/chat-api](https://semyon.ie/docs/chat-api) — POST /api/chat (site assistant endpoint)
+- [/projects](https://semyon.ie/projects): ${projects.length} projects
+- [/blog](https://semyon.ie/blog): ${posts.length} posts
+- [/games](https://semyon.ie/games): ${games.length} games
+- [/cv](https://semyon.ie/cv): full CV (PDF at /cv.pdf)
+- [/docs/chat-api](https://semyon.ie/docs/chat-api): POST /api/chat (site assistant endpoint)
 
 ## For agents
 

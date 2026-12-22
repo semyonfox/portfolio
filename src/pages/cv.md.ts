@@ -18,10 +18,10 @@ const renderAward = (award: CVAward) => {
   const dates = formatAwardDates(award.dates, 'markdown');
 
   if (award.issuer) {
-    return `- **${award.title}** — ${award.description} (${dates}), ${award.issuer}.`;
+    return `- **${award.title}**: ${award.description} (${dates}), ${award.issuer}.`;
   }
 
-  const context = award.context ? ` — ${award.context}` : '';
+  const context = award.context ? `, ${award.context}` : '';
   return `- **${award.title}**${context} (${dates}). ${award.description}`;
 };
 
@@ -44,7 +44,7 @@ const renderProject = (project: CVProject) => {
           : markdownUrl(link.url),
       ) ?? [];
   const lead = [...leadLinks, status].filter(Boolean).join('. ');
-  const heading = `**${project.name}** — ${lead ? `${lead}. ` : ''}${formatStack(project.stack, 'markdown')}.`;
+  const heading = `**${project.name}**: ${lead ? `${lead}. ` : ''}${formatStack(project.stack, 'markdown')}.`;
 
   return `- ${[
     heading,
@@ -66,7 +66,7 @@ const renderRepairEntry = (entry: CVRepairEntry) => {
     .join(', ');
   const context = [entry.context, entry.year].filter(Boolean).join(', ');
 
-  return `**${entry.title}** — ${workplace} (${context})\n\n${entry.description}`;
+  return `**${entry.title}**, ${workplace} (${context})\n\n${entry.description}`;
 };
 const roleHistory = cv.leadership.roleHistory
   .map((role) => `${role.role} (${role.period})`)
@@ -86,7 +86,7 @@ ${cv.skills.map((skill) => `- ${skill.label}: ${skill.items.join(', ')}`).join('
 
 ## ${textFor(cv.sections.education, 'markdown')}
 
-**${cv.education.institution}** — ${cv.education.degree} · Expected ${formatDate(cv.education.expected)}
+**${cv.education.institution}**: ${cv.education.degree} · Expected ${formatDate(cv.education.expected)}
 
 ${cv.education.year.replace('Year', 'year')} · ${cv.education.distinctionPeriod}: ${cv.education.distinction}
 
@@ -112,7 +112,7 @@ ${cv.repairExperience.entries.map(renderRepairEntry).join('\n\n')}
 
 ## ${textFor(cv.sections.leadership, 'markdown')}
 
-**${cv.leadership.organisation} (${cv.leadership.shortOrganisation})** — ${cv.leadership.currentRole}, ${cv.leadership.capacity} (${cv.leadership.involvementPeriod})
+**${cv.leadership.organisation} (${cv.leadership.shortOrganisation})**: ${cv.leadership.currentRole}, ${cv.leadership.capacity} (${cv.leadership.involvementPeriod})
 
 ${cv.leadership.description} Held three committee roles: ${roleHistory}.
 

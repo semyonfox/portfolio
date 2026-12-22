@@ -164,7 +164,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
               <div class="flex justify-between items-start">
                 <h3 class="type-small-title font-bold">
                   {award.title}
-                  {'context' in award && award.context ? ` — ${award.context}` : ''}
+                  {'context' in award && award.context ? `, ${award.context}` : ''}
                 </h3>
                 <span class="text-dim text-xs shrink-0 ml-4">
                   {formatAwardDates(award.dates, 'html')}
@@ -172,7 +172,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
               </div>
               <p class="text-muted text-sm mt-1">
                 {award.description}
-                {award.issuer ? ` — ${award.issuer}` : ''}
+                {award.issuer ? ` · ${award.issuer}` : ''}
               </p>
             </div>
           ))

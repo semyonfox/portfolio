@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Semyon Fox \u2014 Chat API",
+    "title": "Semyon Fox Chat API",
     "version": "0.1.0",
     "description": "Conversational endpoint backing Semyon Fox's personal-site assistant. Answers as a third-person assistant representing him about his projects, blog, and background. Rate limited per-IP (20 req/min). Non-streaming, no reasoning tokens, 300-token reply cap, last 5 user/assistant turns kept server-side. For how messages are handled, see https://semyon.ie/privacy.",
     "contact": {
