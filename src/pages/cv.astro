@@ -297,110 +297,127 @@ const previousLeadershipRoles = cv.leadership.roleHistory
   </section>
 
   <script>
-    const wrapper = document.querySelector('[data-cv-download]');
-    const link = wrapper?.querySelector('[data-cv-download-link]');
-    const toggle = wrapper?.querySelector('[data-cv-menu-toggle]');
-    const menu = wrapper?.querySelector('[data-cv-menu]');
+    let cleanup: AbortController | undefined;
 
-    type DownloadFormat = 'pdf' | 'zip';
-    type DownloadOption = {
-      format: DownloadFormat;
-      href: string;
-      filename: string;
-      badge: string;
-      optionTitle: string;
-    };
+    function initDownloadMenu() {
+      cleanup?.abort();
+      cleanup = new AbortController();
+      const { signal } = cleanup;
+      const wrapper = document.querySelector('[data-cv-download]');
+      const link = wrapper?.querySelector('[data-cv-download-link]');
+      const toggle = wrapper?.querySelector('[data-cv-menu-toggle]');
+      const menu = wrapper?.querySelector('[data-cv-menu]');
 
-    const downloadOptions =
-      wrapper instanceof HTMLElement
-        ? (JSON.parse(wrapper.dataset.cvOptions ?? '[]') as DownloadOption[])
-        : [];
-    const downloads = new Map(
-      downloadOptions.map((download) => [download.format, download]),
-    );
+      type DownloadFormat = 'pdf' | 'zip';
+      type DownloadOption = {
+        format: DownloadFormat;
+        href: string;
+        filename: string;
+        badge: string;
+        optionTitle: string;
+      };
 
-    const renderDownloadLabel = (badge: string) =>
-      `<span>Download</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${badge}</span>`;
+      const downloadOptions =
+        wrapper instanceof HTMLElement
+          ? (JSON.parse(wrapper.dataset.cvOptions ?? '[]') as DownloadOption[])
+          : [];
+      const downloads = new Map(
+        downloadOptions.map((download) => [download.format, download]),
+      );
 
-    const renderOptionLabel = (format: DownloadFormat) => {
-      const option = downloads.get(format);
+      const renderDownloadLabel = (badge: string) =>
+        `<span>Download</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${badge}</span>`;
 
-      return option
-        ? `<span>${option.optionTitle}</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${option.badge}</span>`
-        : '';
-    };
+      const renderOptionLabel = (format: DownloadFormat) => {
+        const option = downloads.get(format);
 
-    const setMenuOpen = (open: boolean) => {
-      if (
-        !(toggle instanceof HTMLButtonElement) ||
-        !(menu instanceof HTMLElement)
-      ) {
-        return;
-      }
+        return option
+          ? `<span>${option.optionTitle}</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${option.badge}</span>`
+          : '';
+      };
 
-      menu.classList.toggle('hidden', !open);
-      toggle.setAttribute('aria-expanded', String(open));
-    };
+      const setMenuOpen = (open: boolean) => {
+        if (
+          !(toggle instanceof HTMLButtonElement) ||
+          !(menu instanceof HTMLElement)
+        ) {
+          return;
+        }
 
-    const setFormat = (format: DownloadFormat) => {
-      if (
-        !(wrapper instanceof HTMLElement) ||
-        !(link instanceof HTMLAnchorElement)
-      ) {
-        return;
-      }
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', String(open));
+      };
 
-      const activeFormat = format === 'zip' ? 'zip' : 'pdf';
-      const alternateFormat = activeFormat === 'pdf' ? 'zip' : 'pdf';
-      const download = downloads.get(activeFormat);
-      const option = menu?.querySelector('[data-cv-option]');
+      const setFormat = (format: DownloadFormat) => {
+        if (
+          !(wrapper instanceof HTMLElement) ||
+          !(link instanceof HTMLAnchorElement)
+        ) {
+          return;
+        }
 
-      if (!download) return;
+        const activeFormat = format === 'zip' ? 'zip' : 'pdf';
+        const alternateFormat = activeFormat === 'pdf' ? 'zip' : 'pdf';
+        const download = downloads.get(activeFormat);
+        const option = menu?.querySelector('[data-cv-option]');
 
-      wrapper.dataset.cvFormat = activeFormat;
-      link.href = download.href;
-      link.download = download.filename;
-      link.setAttribute('aria-label', `Download CV as ${download.badge}`);
-      link.innerHTML = renderDownloadLabel(download.badge);
+        if (!download) return;
 
-      if (option instanceof HTMLButtonElement) {
-        option.dataset.cvOption = alternateFormat;
-        option.innerHTML = renderOptionLabel(alternateFormat);
-      }
-    };
-
-    if (
-      wrapper instanceof HTMLElement &&
-      toggle instanceof HTMLButtonElement &&
-      menu instanceof HTMLElement
-    ) {
-      toggle.addEventListener('click', () => {
-        setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
-      });
-
-      menu.addEventListener('click', (event) => {
-        const option =
-          event.target instanceof Element
-            ? event.target.closest('[data-cv-option]')
-            : null;
+        wrapper.dataset.cvFormat = activeFormat;
+        link.href = download.href;
+        link.download = download.filename;
+        link.setAttribute('aria-label', `Download CV as ${download.badge}`);
+        link.innerHTML = renderDownloadLabel(download.badge);
 
         if (option instanceof HTMLButtonElement) {
-          setFormat(option.dataset.cvOption === 'zip' ? 'zip' : 'pdf');
-          setMenuOpen(false);
+          option.dataset.cvOption = alternateFormat;
+          option.innerHTML = renderOptionLabel(alternateFormat);
         }
-      });
+      };
 
-      document.addEventListener('click', (event) => {
-        if (event.target instanceof Node && !wrapper.contains(event.target)) {
-          setMenuOpen(false);
-        }
-      });
+      if (
+        wrapper instanceof HTMLElement &&
+        toggle instanceof HTMLButtonElement &&
+        menu instanceof HTMLElement
+      ) {
+        toggle.addEventListener('click', () => {
+          setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+        });
 
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-          setMenuOpen(false);
-        }
-      });
+        menu.addEventListener('click', (event) => {
+          const option =
+            event.target instanceof Element
+              ? event.target.closest('[data-cv-option]')
+              : null;
+
+          if (option instanceof HTMLButtonElement) {
+            setFormat(option.dataset.cvOption === 'zip' ? 'zip' : 'pdf');
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener(
+          'click',
+          (event) => {
+            if (event.target instanceof Node && !wrapper.contains(event.target)) {
+              setMenuOpen(false);
+            }
+          },
+          { signal },
+        );
+
+        document.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.key === 'Escape') {
+              setMenuOpen(false);
+            }
+          },
+          { signal },
+        );
+      }
     }
+
+    document.addEventListener('astro:page-load', initDownloadMenu);
   </script>
 </Layout>

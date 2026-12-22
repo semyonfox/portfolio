@@ -167,53 +167,57 @@ const nextPost = posts[currentPostIndex + 1];
     viewport.addEventListener('pointercancel', stopDragging);
   };
 
-  const modal = document.createElement('dialog');
-  modal.className = 'diagram-modal';
+  function initDiagrams() {
+    const diagrams = document.querySelectorAll<HTMLImageElement>(
+      '#post-content img[src*=".svg"]',
+    );
+    if (diagrams.length === 0) return;
 
-  const modalHeader = document.createElement('div');
-  modalHeader.className = 'diagram-modal__header';
+    const modal = document.createElement('dialog');
+    modal.className = 'diagram-modal';
 
-  const modalTitle = document.createElement('span');
-  modalTitle.textContent = 'Diagram';
+    const modalHeader = document.createElement('div');
+    modalHeader.className = 'diagram-modal__header';
 
-  const modalViewport = document.createElement('div');
-  modalViewport.className = 'diagram-modal__viewport';
+    const modalTitle = document.createElement('span');
+    modalTitle.textContent = 'Diagram';
 
-  const modalImage = document.createElement('img');
-  modalImage.className = 'diagram-modal__image';
+    const modalViewport = document.createElement('div');
+    modalViewport.className = 'diagram-modal__viewport';
 
-  let modalZoom = 100;
-  const setModalZoom = (nextZoom: number) => {
-    modalZoom = clamp(nextZoom);
-    modalImage.style.width = `${modalZoom}%`;
-  };
+    const modalImage = document.createElement('img');
+    modalImage.className = 'diagram-modal__image';
 
-  const modalControls = document.createElement('div');
-  modalControls.className = 'diagram-controls diagram-modal__controls';
-  const closeModal = makeButton('close', 'Close diagram', () => modal.close());
-  modalControls.append(
-    makeButton('minus', 'Zoom out', () => setModalZoom(modalZoom - 25)),
-    makeButton('plus', 'Zoom in', () => setModalZoom(modalZoom + 25)),
-    makeButton('reset', 'Reset zoom and position', () => {
-      setModalZoom(100);
-      modalViewport.scrollTo(0, 0);
-    }),
-    closeModal,
-  );
+    let modalZoom = 100;
+    const setModalZoom = (nextZoom: number) => {
+      modalZoom = clamp(nextZoom);
+      modalImage.style.width = `${modalZoom}%`;
+    };
 
-  modalHeader.append(modalTitle, modalControls);
-  modalViewport.append(modalImage);
-  modal.append(modalHeader, modalViewport);
-  document.body.append(modal);
-  enablePanning(modalViewport, modalImage);
+    const modalControls = document.createElement('div');
+    modalControls.className = 'diagram-controls diagram-modal__controls';
+    const closeModal = makeButton('close', 'Close diagram', () => modal.close());
+    modalControls.append(
+      makeButton('minus', 'Zoom out', () => setModalZoom(modalZoom - 25)),
+      makeButton('plus', 'Zoom in', () => setModalZoom(modalZoom + 25)),
+      makeButton('reset', 'Reset zoom and position', () => {
+        setModalZoom(100);
+        modalViewport.scrollTo(0, 0);
+      }),
+      closeModal,
+    );
 
-  modal.addEventListener('click', (event) => {
-    if (event.target === modal) modal.close();
-  });
+    modalHeader.append(modalTitle, modalControls);
+    modalViewport.append(modalImage);
+    modal.append(modalHeader, modalViewport);
+    document.body.append(modal);
+    enablePanning(modalViewport, modalImage);
 
-  document
-    .querySelectorAll<HTMLImageElement>('#post-content img[src*=".svg"]')
-    .forEach((diagram) => {
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) modal.close();
+    });
+
+    diagrams.forEach((diagram) => {
       if (diagram.closest('.diagram-viewer')) return;
 
       const viewer = document.createElement('figure');
@@ -272,4 +276,7 @@ const nextPost = posts[currentPostIndex + 1];
       setZoom(100);
       fitViewportToDiagram();
     });
+  }
+
+  document.addEventListener('astro:page-load', initDiagrams);
 </script>
