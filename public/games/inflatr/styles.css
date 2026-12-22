@@ -140,6 +140,7 @@ h1 em {
   padding: 28px;
 }
 .dropzone {
+  position: relative;
   min-height: 210px;
   border: 1.5px dashed #929187;
   display: flex;
@@ -156,8 +157,18 @@ h1 em {
   border-color: var(--ink);
   transform: translate(-2px, -2px);
 }
+/* visually hidden but still focusable, display:none took the only file picker out of the tab order */
 .dropzone input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.dropzone:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 .upload-icon {
   display: grid;

@@ -20,10 +20,16 @@
   padding: 12px 14px;
   border: 1px solid #393939;
   border-radius: 8px;
-  outline: none;
   background: #181818;
   color: #f2f2f2;
-  font-size: 14px;
+  /* 16px stops ios safari zooming the page on focus */
+  font-size: 16px;
+}
+
+@media (min-width: 40rem) {
+  .project-finder input {
+    font-size: 14px;
+  }
 }
 
 .project-finder input:focus-visible {
@@ -96,7 +102,6 @@
   transition:
     border-color 180ms ease,
     transform 180ms ease;
-  scroll-margin-top: 6rem;
 }
 
 .project-bento-card:hover,
@@ -121,7 +126,7 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(0deg, #101010 3%, #101010e8 44%, #10101035 100%);
+  background: linear-gradient(0deg, #101010 3%, #101010e8 44%, #101010b3 100%);
   content: '';
 }
 
@@ -317,7 +322,7 @@
 }
 
 .project-game-tile.has-image::before {
-  background: linear-gradient(0deg, #101010 1%, #101010e8 50%, #10101030 100%);
+  background: linear-gradient(0deg, #101010 1%, #101010e8 50%, #101010b3 100%);
 }
 
 .project-game-content {
@@ -419,7 +424,6 @@
   gap: 28px;
   padding: 17px 0;
   border-bottom: 1px solid #252525;
-  scroll-margin-top: 6rem;
 }
 
 .project-plain-row h4 {
