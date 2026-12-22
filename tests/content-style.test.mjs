@@ -44,3 +44,17 @@ void test('body does not open by repeating the frontmatter description', () => {
   }
   assert.deepEqual(repeats, []);
 });
+
+// the openapi description kept promising stored chats after logging was removed
+void test('api docs leave data handling to the privacy page', () => {
+  for (const file of ['../api/openapi.json', '../src/data/chatApiDocs.ts']) {
+    const claims = readFileSync(new URL(file, import.meta.url), 'utf8').match(
+      /[^.'"]*\b(?:stores|stored|logged|logs|retained|raw IP)\b[^.'"]*/gi,
+    );
+    assert.equal(
+      claims,
+      null,
+      `${file} describes data handling. State it in src/data/privacy.ts and link /privacy instead.`,
+    );
+  }
+});

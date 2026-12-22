@@ -111,7 +111,7 @@ export const chatApiDocs = {
     'Public endpoint, no auth.',
     'Assistant persona is fixed: third-person, casual lowercase, plain text, no markdown, no emojis.',
     'For broader context about Semyon, request page URLs with Accept: text/markdown or use the explicit .md suffix.',
-    'Messages are forwarded to OpenRouter to answer. This version does not write chat logs or visitor identifiers. Details: /privacy.',
+    'Messages are forwarded to OpenRouter to answer. How they are handled after that is described at /privacy.',
   ],
 } as const;
 
