@@ -30,14 +30,16 @@ const gamePreviewClass: Record<string, string> = {
     </div>
 
     <!-- catalog grid -->
+    <h2 class="sr-only">Play in the browser</h2>
     <div
       id="game-catalog"
       class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"
     >
       {
         games.map((game) => (
-          <button
-            class="game-card bg-surface border border-heading/[0.06] rounded-bento overflow-hidden hover:border-heading/10 transition-colors text-left group"
+          <a
+            href={`#${game.id}`}
+            class="game-card block bg-surface border border-heading/[0.06] rounded-bento overflow-hidden hover:border-heading/10 transition-colors text-left group"
             data-game-id={game.id}
             data-game-title={game.data.title}
             data-game-description={game.data.description}
@@ -79,7 +81,7 @@ const gamePreviewClass: Record<string, string> = {
               </p>
               <p class="text-dim text-xs mt-2">{game.data.tech}</p>
             </div>
-          </button>
+          </a>
         ))
       }
     </div>
@@ -434,7 +436,6 @@ const gamePreviewClass: Record<string, string> = {
   #game-player {
     margin-inline: min(0px, calc((72rem - 100vw) / 2));
     padding-inline: clamp(1rem, 2vw, 2rem);
-    scroll-margin-top: 5rem;
   }
 
   .player-actions > a:not(.hidden),
@@ -450,7 +451,7 @@ const gamePreviewClass: Record<string, string> = {
     width: 100%;
     max-width: min(
       100%,
-      calc((100vh - 7rem) * var(--game-aspect-value, 1.777)),
+      calc((100vh - 10.5rem) * var(--game-aspect-value, 1.777)),
       96rem
     );
     margin-inline: auto;
@@ -458,6 +459,12 @@ const gamePreviewClass: Record<string, string> = {
     border: 1px solid #252525;
     border-radius: 0.75rem;
     background: #000;
+  }
+
+  /* the stage clips the iframe's own outline, so draw the focus ring on the stage */
+  .game-stage:focus-within {
+    outline: 2px solid #e8702a;
+    outline-offset: 3px;
   }
 
   .game-frame {
@@ -472,7 +479,7 @@ const gamePreviewClass: Record<string, string> = {
     width: 100%;
     max-width: min(
       100%,
-      calc((100vh - 7rem) * var(--game-aspect-value, 1.777)),
+      calc((100vh - 10.5rem) * var(--game-aspect-value, 1.777)),
       96rem
     );
     margin: 1rem auto 0;
@@ -537,8 +544,10 @@ const gamePreviewClass: Record<string, string> = {
 
     const controller = new AbortController();
     const options = { signal: controller.signal };
-    const cards = [...document.querySelectorAll<HTMLButtonElement>('.game-card')];
-    let activeCard: HTMLButtonElement | undefined;
+    const cards = [...document.querySelectorAll<HTMLAnchorElement>('.game-card')];
+    let activeCard: HTMLAnchorElement | undefined;
+    // true when this page's catalogue opened the game, so Back can pop that entry
+    let openedHere = false;
     let loadingTimeout: number | undefined;
     const clearLoading = () => window.clearTimeout(loadingTimeout);
     cleanup = () => {
@@ -546,10 +555,13 @@ const gamePreviewClass: Record<string, string> = {
       clearLoading();
     };
 
-    const loadEmbed = (card: HTMLButtonElement) => {
+    // replace() keeps the game out of the tab's history. setting or removing src adds an
+    // entry, so browser Back would step the hidden iframe instead of leaving the page
+    const navigateFrame = (url: string) => frame.contentWindow?.location.replace(url);
+
+    const loadEmbed = (card: HTMLAnchorElement) => {
       clearLoading();
-      frame.removeAttribute('srcdoc');
-      frame.src = card.dataset.gameEmbed || '';
+      navigateFrame(card.dataset.gameEmbed || 'about:blank');
       status.textContent = 'Opening player...';
       loadingTimeout = window.setTimeout(() => {
         status.textContent = 'Taking a while? Retry the player or open it in a new tab.';
@@ -567,7 +579,7 @@ const gamePreviewClass: Record<string, string> = {
       status.textContent = 'The player could not load. Retry it or open it in a new tab.';
     }, options);
 
-    const openGame = (card: HTMLButtonElement) => {
+    const openGame = (card: HTMLAnchorElement) => {
       if (activeCard === card) return;
       activeCard = card;
       const embedUrl = card.dataset.gameEmbed;
@@ -612,8 +624,7 @@ const gamePreviewClass: Record<string, string> = {
 
       if (embedUrl) loadEmbed(card);
       else {
-        frame.removeAttribute('src');
-        frame.removeAttribute('srcdoc');
+        navigateFrame('about:blank');
         status.textContent = card.dataset.gameNoembed || 'Game embed coming soon';
       }
       catalog.classList.add('hidden');
@@ -633,8 +644,7 @@ const gamePreviewClass: Record<string, string> = {
       intro?.classList.remove('hidden');
       renders?.classList.remove('hidden');
       catalog.classList.remove('hidden');
-      frame.removeAttribute('src');
-      frame.removeAttribute('srcdoc');
+      navigateFrame('about:blank');
       status.textContent = '';
       previousCard.focus();
     };
@@ -648,14 +658,17 @@ const gamePreviewClass: Record<string, string> = {
 
     cards.forEach((card) => {
       card.addEventListener('click', () => {
-        const id = card.dataset.gameId;
-        if (!id) return;
-        window.location.hash = id;
-        syncGameFromUrl();
+        openedHere = true;
       }, options);
     });
     backBtn?.addEventListener('click', () => {
-      window.history.pushState(window.history.state, '', window.location.pathname + window.location.search);
+      if (openedHere) {
+        openedHere = false;
+        window.history.back();
+        return;
+      }
+      // deep link: there is no catalogue entry to go back to, so rewrite this one
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       closeGame();
     }, options);
     retryBtn?.addEventListener('click', () => {
