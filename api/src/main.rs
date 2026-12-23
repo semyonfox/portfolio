@@ -398,42 +398,21 @@ async fn contact_handler(
     match result {
         Ok(response) if response.status().is_success() => {
             match response.json::<CloudflareEmailResponse>().await {
-                Ok(body) if body.success => contact_success(),
-                Ok(_) => {
-                    tracing::error!("Cloudflare rejected contact email delivery");
-                    (
-                        StatusCode::BAD_GATEWAY,
-                        "message delivery failed, please try again",
-                    )
-                        .into_response()
-                }
-                Err(_) => {
-                    tracing::error!("invalid Cloudflare email response");
-                    (
-                        StatusCode::BAD_GATEWAY,
-                        "message delivery failed, please try again",
-                    )
-                        .into_response()
-                }
+                Ok(body) if body.success => return contact_success(),
+                Ok(_) => tracing::error!("Cloudflare rejected contact email delivery"),
+                Err(_) => tracing::error!("invalid Cloudflare email response"),
             }
         }
         Ok(response) => {
             tracing::error!("Cloudflare email delivery returned {}", response.status());
-            (
-                StatusCode::BAD_GATEWAY,
-                "message delivery failed, please try again",
-            )
-                .into_response()
         }
-        Err(_) => {
-            tracing::error!("Cloudflare email request failed");
-            (
-                StatusCode::BAD_GATEWAY,
-                "message delivery failed, please try again",
-            )
-                .into_response()
-        }
+        Err(_) => tracing::error!("Cloudflare email request failed"),
     }
+    (
+        StatusCode::BAD_GATEWAY,
+        "message delivery failed, please try again",
+    )
+        .into_response()
 }
 
 fn validate(req: &ChatRequest) -> Result<(), &'static str> {
@@ -681,8 +660,8 @@ async fn main() {
 
     let state = Arc::new(AppState {
         api_key,
-        api_url: api_url.clone(),
-        model: model.clone(),
+        api_url,
+        model,
         http_client: reqwest::Client::builder()
             .timeout(Duration::from_secs(UPSTREAM_TIMEOUT_SECS))
             .build()
