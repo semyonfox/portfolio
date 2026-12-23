@@ -24,6 +24,9 @@ export default defineConfig({
     printWidth: 80,
     sortPackageJson: false,
     ignorePatterns: [
+      // oxfmt only learned astro files in vite-plus 1.11, and no page has been
+      // formatted with it yet
+      '**/*.astro',
       'public/games/network-rush/**',
       'public/games/after-midnight/**',
     ],
