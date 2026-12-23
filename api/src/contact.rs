@@ -174,7 +174,7 @@ pub async fn contact_handler(
         return (StatusCode::FORBIDDEN, "request origin is not allowed").into_response();
     }
 
-    // Silently accept the hidden field so simple bots do not learn how to bypass it.
+    // report success when the hidden field is filled, so bots don't learn to skip it
     if !payload.website.trim().is_empty() {
         return contact_success();
     }

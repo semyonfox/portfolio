@@ -79,7 +79,7 @@ const gridPath = [
   ...Array.from({ length: 13 }, (_, i) => `M0 ${i * 50}H${GRAPH_WIDTH}`),
 ].join('');
 
-// Slim client payload: only fields read by the interactive graph detail panel
+// only what the detail panel reads, since this is inlined into the page
 const clientGraphData = JSON.stringify({
   nodes: graphNodes.map((node) => ({
     slug: node.slug,

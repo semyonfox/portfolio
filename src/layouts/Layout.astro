@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Chatbot from '../components/Chatbot.tsx';
 import '../styles/global.css';
-// self-hosted inter (latin subset covers all site content), same weights the google fonts link used to serve
+// self-hosted. the latin subset covers every character the site renders
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-400-italic.css';
 import '@fontsource/inter/latin-600.css';
@@ -75,7 +75,6 @@ const fieldClass =
       href="/favicon-16x16.png?v=2"
     />
     <link rel="manifest" href="/site.webmanifest" />
-    <!-- og -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -100,7 +99,6 @@ const fieldClass =
       Skip to main content
     </a>
 
-    <!-- nav -->
     <header
       class="sticky top-0 z-40 border-b border-border backdrop-blur-md bg-bg/80"
     >
@@ -139,7 +137,6 @@ const fieldClass =
             }
           </ul>
         </nav>
-        <!-- mobile menu button -->
         <button
           id="mobile-menu-btn"
           class="md:hidden grid h-11 w-11 place-items-center text-muted hover:text-heading transition-colors"
@@ -161,7 +158,6 @@ const fieldClass =
           </svg>
         </button>
       </div>
-      <!-- mobile nav -->
       <nav
         id="mobile-menu"
         class="hidden md:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-border"
@@ -198,7 +194,6 @@ const fieldClass =
       <slot />
     </main>
 
-    <!-- contact footer -->
     <footer
       class="border-t border-border mt-24"
     >
@@ -426,7 +421,7 @@ const fieldClass =
     </script>
 
     <script>
-      // query the current menu after every client-side page swap
+      // looked up per event because ClientRouter swaps the header out with the body
       const menuParts = () => {
         const btn = document.getElementById('mobile-menu-btn');
         const menu = document.getElementById('mobile-menu');

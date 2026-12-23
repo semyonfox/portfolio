@@ -325,7 +325,7 @@ async fn chat_handler(
 
     let source_check = needs_source_check(&payload.messages);
 
-    // system prompt + last MAX_HISTORY user/assistant turns. client system msgs dropped.
+    // client system messages are dropped below so a visitor can't override this prompt
     let mut messages = vec![ChatMessage {
         role: "system".to_string(),
         content: SYSTEM_PROMPT.to_string(),

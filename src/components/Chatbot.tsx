@@ -5,7 +5,6 @@ import { chatRequest, type Message } from '../lib/chat-request';
 const CHAT_API = import.meta.env.PUBLIC_CHAT_API_URL || '/api/chat';
 const FOXBOT_SRC = '/foxbot.webp';
 
-// rotating bubble text on the collapsed chatbot
 const QUIPS = [
   'need help finding something?',
   "click me if you're lost",
@@ -14,7 +13,6 @@ const QUIPS = [
   'i know semyon’s work, ask away',
 ];
 
-// shown when rate limited (429)
 const RATE_LIMIT_MSGS = [
   'brb, gone to swim a 100 free',
   'warming up for a 50 back, ask again in a min',
@@ -28,7 +26,6 @@ const RATE_LIMIT_MSGS = [
   "slow down, i'm only one fox",
 ];
 
-// shown on server errors (500, timeouts, network issues)
 const ERROR_MSGS = [
   "my brain isn't available right now - try again in a moment",
   'the server tripped over a cable, try again in a sec',
@@ -55,7 +52,6 @@ export default function Chatbot() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
 
-  // rotate quips
   useEffect(() => {
     const interval = setInterval(() => {
       setQuip(QUIPS[Math.floor(Math.random() * QUIPS.length)]);
@@ -63,7 +59,6 @@ export default function Chatbot() {
     return () => clearInterval(interval);
   }, []);
 
-  // scroll to bottom on new messages
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -198,7 +193,6 @@ export default function Chatbot() {
       onKeyDown={(event) => event.key === 'Escape' && closeChat()}
       class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[340px] max-h-[min(520px,calc(100dvh-2rem))] bg-surface border border-heading/10 rounded-xl shadow-2xl flex flex-col overflow-y-auto"
     >
-      {/* header */}
       <div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border">
         <div class="flex items-center gap-2">
           <img
@@ -222,7 +216,6 @@ export default function Chatbot() {
         </button>
       </div>
 
-      {/* messages */}
       <div class="flex-1 overflow-y-auto p-4 space-y-3 min-h-0 max-h-[320px]">
         <ol aria-label="Conversation" class="space-y-3">
           {messages.map((msg, i) => (
@@ -269,7 +262,6 @@ export default function Chatbot() {
         Messages go to OpenRouter to answer. Please leave out personal details.
       </p>
 
-      {/* input */}
       <form
         class="shrink-0 border-t border-border p-3 flex gap-2"
         onSubmit={(event) => {

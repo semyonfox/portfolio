@@ -120,7 +120,9 @@ for (const edge of semanticGraph.semanticEdges) {
   });
 }
 
-// Run the deterministic force-directed layout once at build time instead of on every client load
+// a force-directed layout: nodes repel each other, edges pull like springs and each
+// category has an anchor. it has no randomness, so it runs once at build time and
+// every visitor gets the same positions without paying for it
 {
   const positions = graphNodes.map((node) => ({
     node,

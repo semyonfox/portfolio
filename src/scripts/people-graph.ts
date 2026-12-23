@@ -451,7 +451,7 @@ function initPeopleGraph() {
       try {
         graphSvg.releasePointerCapture?.(event.pointerId);
       } catch {
-        // ignore if pointer capture was not active
+        // throws when the pointer was never captured
       }
     }
     setTimeout(() => {
