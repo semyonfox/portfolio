@@ -4,7 +4,6 @@ description: 'A full-stack swimming-club platform for team management, coaching 
 tags: ['React', 'Node.js', 'PostgreSQL', 'JWT', 'Tailwind CSS', 'Chart.js']
 category: 'personal'
 image: '../../assets/projects/swim-monitor.webp'
-spotlight: true
 live: 'https://swim.semyon.ie'
 source: private
 order: 2

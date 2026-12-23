@@ -27,7 +27,6 @@ const absoluteUrl = (path: string) => `${siteUrl}${path}`;
 export const chatApiJson = {
   request: jsonBlock(requestExample),
   response: jsonBlock(responseExample),
-  health: jsonBlock(healthExample),
   healthInline: jsonInline(healthExample),
 };
 
@@ -39,7 +38,6 @@ export const chatApiDocs = {
     "A small public endpoint for the site's assistant. It answers in third person about Semyon's projects, blog, and background. Replies are plain text, rate limited, non-streaming, and unauthenticated.",
   endpoint: {
     method: 'POST',
-    path: chatPath,
     url: absoluteUrl(chatPath),
     contentType: 'application/json',
   },
@@ -84,7 +82,6 @@ export const chatApiDocs = {
   ],
   health: {
     method: 'GET',
-    path: healthPath,
     url: absoluteUrl(healthPath),
   },
   links: [

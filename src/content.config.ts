@@ -31,7 +31,6 @@ const projects = defineCollection({
         .array(z.object({ label: z.string(), url: z.string() }))
         .default([]),
       image: image().optional(),
-      spotlight: z.boolean().default(false),
       featured: z.boolean().default(false),
       order: z.number().default(0),
     }),

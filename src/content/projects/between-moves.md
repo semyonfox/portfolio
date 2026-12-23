@@ -3,7 +3,6 @@ title: 'Between Moves'
 description: 'A chess review app that turns mistakes in completed games into exercises you can practise later.'
 tags: ['TypeScript', 'Next.js', 'PostgreSQL', 'Stockfish']
 category: 'personal'
-spotlight: true
 image: '../../assets/projects/between-moves.png'
 order: 2
 ---

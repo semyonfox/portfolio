@@ -14,7 +14,6 @@ tags:
   ]
 category: 'academic'
 image: '../../assets/projects/oghma-notes.webp'
-spotlight: true
 featured: true
 live: 'https://oghmanotes.ie'
 source: 'https://github.com/semyonfox/oghma'

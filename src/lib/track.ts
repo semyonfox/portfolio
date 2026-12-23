@@ -10,7 +10,7 @@ const telemetry = createTelemetry(
   import.meta.env.PUBLIC_TELEMETRY_ENDPOINT,
 );
 
-export function currentRoute(): Route {
+function currentRoute(): Route {
   const value = document.body.dataset.telemetryRoute;
   return value === 'home' ||
     value === 'help' ||

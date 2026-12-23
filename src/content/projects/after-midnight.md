@@ -3,7 +3,6 @@ title: 'After Midnight'
 description: 'A first-person house game about putting things away, with four stages, physical objects and a garden.'
 tags: ['C#', 'Unity', 'Blender', 'Python']
 category: 'personal'
-spotlight: true
 image: '../../assets/projects/after-midnight.png'
 demo: '/games#after-midnight'
 order: 4
