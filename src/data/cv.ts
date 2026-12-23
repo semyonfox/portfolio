@@ -41,33 +41,19 @@ export interface CVStackItem {
   detail?: string;
 }
 
-export interface CVProjectStatus {
-  text: string;
-  htmlTitleCase?: boolean;
-}
-
 export interface CVProject {
   name: string;
-  formats: readonly CVFormat[];
-  status?: CVProjectStatus;
+  status?: string;
   stack: readonly CVStackItem[];
   description: FormatText;
   links?: readonly {
     url: string;
     label?: string;
-    placement?: 'lead' | 'tail';
   }[];
-}
-
-export interface CVModule {
-  name: string;
-  detail?: string;
-  markdownDetail?: string;
 }
 
 export interface CVAward {
   title: string;
-  context?: string;
   dates: readonly CVDate[];
   description: string;
   issuer?: string;
@@ -78,11 +64,10 @@ export interface CVRepairEntry {
   organisation: string;
   location?: string;
   context: string;
-  year?: number;
   description: string;
 }
 
-export const portfolioOrigin = 'https://semyon.ie';
+const portfolioOrigin = 'https://semyon.ie';
 
 export const portfolioUrl = (path: `/${string}`) =>
   new URL(path, portfolioOrigin).toString();
@@ -107,29 +92,6 @@ export const formatStack = (stack: readonly CVStackItem[], format: CVFormat) =>
     })
     .join(', ');
 
-export const formatModules = (modules: readonly CVModule[], format: CVFormat) =>
-  modules
-    .map((module) => {
-      const detail =
-        format === 'markdown'
-          ? (module.markdownDetail ?? module.detail)
-          : module.detail;
-
-      return detail ? `${module.name} (${detail})` : module.name;
-    })
-    .join(', ');
-
-export const projectSupports = (project: CVProject, format: CVFormat) =>
-  project.formats.includes(format);
-
-export const formatProjectStatus = (
-  status: CVProjectStatus,
-  format: CVFormat,
-) =>
-  format === 'html' && status.htmlTitleCase
-    ? status.text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
-    : status.text;
-
 export const cv = {
   seo: {
     title: 'CV | Semyon Fox',
@@ -139,7 +101,6 @@ export const cv = {
   person: {
     name: 'Semyon Fox',
     location: 'Galway, Ireland',
-    siteOrigin: portfolioOrigin,
     contacts: [
       {
         label: 'semyon.fox@gmail.com',
@@ -179,11 +140,8 @@ export const cv = {
       optionTitle: 'LaTeX source',
     },
   ] satisfies readonly CVDownload[],
-  summary: {
-    html: 'Programmer, swimmer, filmmaker. Third-year Computer Science and IT student at the University of Galway. I build software for study and swimming, write tools to simplify everyday tasks, and run my own Linux infrastructure. I use AI throughout development and take responsibility for reviewing, testing and maintaining what I build.',
-    markdown:
-      'Programmer, swimmer, filmmaker. Third-year Computer Science and IT student at the University of Galway. I build software for study and swimming, write tools to simplify everyday tasks, and run my own Linux infrastructure. I use AI throughout development and take responsibility for reviewing, testing and maintaining what I build.',
-  },
+  summary:
+    'Programmer, swimmer, filmmaker. Third-year Computer Science and IT student at the University of Galway. I build software for study and swimming, write tools to simplify everyday tasks, and run my own Linux infrastructure. I use AI throughout development and take responsibility for reviewing, testing and maintaining what I build.',
   sections: {
     skills: {
       html: 'Technical Skills',
@@ -257,12 +215,12 @@ export const cv = {
     distinction: '2:1',
     distinctionPeriod: 'Current overall average',
     modules: [
-      { name: 'Software Engineering' },
-      { name: 'Data Structures & Algorithms' },
-      { name: 'Database Systems' },
-      { name: 'Networks and Data Communications' },
-      { name: 'Human-Computer Interaction' },
-    ] satisfies readonly CVModule[],
+      'Software Engineering',
+      'Data Structures & Algorithms',
+      'Database Systems',
+      'Networks and Data Communications',
+      'Human-Computer Interaction',
+    ],
   },
   awards: [
     {
@@ -289,8 +247,7 @@ export const cv = {
   projects: [
     {
       name: 'OghmaNotes',
-      formats: ['html', 'markdown'],
-      status: { text: 'Deployed' },
+      status: 'Deployed',
       stack: [
         { name: 'Next.js' },
         { name: 'TypeScript' },
@@ -305,8 +262,7 @@ export const cv = {
     },
     {
       name: 'Uisce',
-      formats: ['html', 'markdown'],
-      status: { text: 'Deployed' },
+      status: 'Deployed',
       stack: [
         { name: 'React' },
         { name: 'Express' },
@@ -322,8 +278,7 @@ export const cv = {
     },
     {
       name: 'Home lab and CI/CD infrastructure',
-      formats: ['html', 'markdown'],
-      status: { text: 'Self-hosted' },
+      status: 'Self-hosted',
       stack: [
         { name: 'Linux' },
         { name: 'Docker' },
@@ -338,8 +293,7 @@ export const cv = {
     },
     {
       name: 'Irish Rail data pipeline',
-      formats: ['html', 'markdown'],
-      status: { text: 'Deployed' },
+      status: 'Deployed',
       stack: [
         { name: 'Python', detail: 'asyncio/aiohttp' },
         { name: 'TimescaleDB' },
@@ -354,8 +308,7 @@ export const cv = {
   openSource: [
     {
       name: 'Noctalia Bluetooth fix',
-      formats: ['html', 'markdown'],
-      status: { text: 'Merged contribution' },
+      status: 'Merged contribution',
       stack: [{ name: 'C++' }],
       description:
         'Contributed a fix that stops Bluetooth discovery after ten seconds and cancels pending scans when the panel closes.',
@@ -368,8 +321,7 @@ export const cv = {
     },
     {
       name: 'Seol',
-      formats: ['html', 'markdown'],
-      status: { text: 'Open source' },
+      status: 'Open source',
       stack: [{ name: 'Go' }, { name: 'SQLite' }, { name: 'Docker' }],
       description:
         'Built a service and CLI that publish HTML reports and static sites through temporary links, with expiry, archive size and path checks, and atomic updates at the same URL.',
@@ -377,8 +329,7 @@ export const cv = {
     },
     {
       name: 'Canvas MCP',
-      formats: ['html', 'markdown'],
-      status: { text: 'Open source' },
+      status: 'Open source',
       stack: [
         { name: 'TypeScript' },
         { name: 'Model Context Protocol SDK' },
@@ -472,5 +423,3 @@ export const cv = {
     },
   ] satisfies readonly CVInterest[],
 } as const;
-
-export type CVData = typeof cv;

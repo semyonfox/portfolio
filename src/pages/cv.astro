@@ -4,21 +4,12 @@ import {
   cv,
   formatAwardDates,
   formatDate,
-  formatModules,
-  formatProjectStatus,
   formatStack,
-  projectSupports,
   textFor,
 } from '../data/cv';
 
 const defaultDownload = cv.downloads[0];
 const alternateDownload = cv.downloads[1];
-const htmlProjects = cv.projects.filter((project) =>
-  projectSupports(project, 'html'),
-);
-const htmlOpenSource = cv.openSource.filter((project) =>
-  projectSupports(project, 'html'),
-);
 const previousLeadershipRoles = cv.leadership.roleHistory
   .slice(0, -1)
   .map((role) => role.role)
@@ -34,7 +25,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       <div
         class="group relative flex shrink-0 items-stretch text-xs"
         data-cv-download
-        data-cv-format={defaultDownload.format}
         data-cv-options={JSON.stringify(cv.downloads)}
       >
         <a
@@ -109,7 +99,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       }
     </div>
 
-    <p class="type-body mb-4">{textFor(cv.summary, 'html')}</p>
+    <p class="type-body mb-4">{cv.summary}</p>
     <p class="text-dim text-xs mb-12">
       This page follows my current two-page CV. <a href="/cv.pdf" target="_blank" rel="noopener noreferrer" class="text-fox hover:underline">View the September 2026 PDF &rarr;</a>
     </p>
@@ -149,7 +139,7 @@ const previousLeadershipRoles = cv.leadership.roleHistory
           >
         </p>
         <p class="text-dim text-xs mt-2">
-          {formatModules(cv.education.modules, 'html')}
+          {cv.education.modules.join(', ')}
         </p>
       </div>
     </div>
@@ -166,7 +156,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
               <div class="flex justify-between items-start">
                 <h3 class="type-small-title font-bold">
                   {award.title}
-                  {'context' in award && award.context ? `, ${award.context}` : ''}
                 </h3>
                 <span class="text-dim text-xs shrink-0 ml-4">
                   {formatAwardDates(award.dates, 'html')}
@@ -189,13 +178,13 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       </h2>
       <div class="space-y-4">
         {
-          htmlProjects.map((project) => (
+          cv.projects.map((project) => (
             <div class="bg-surface border border-heading/[0.06] rounded-bento p-4">
               <div class="flex justify-between items-start">
                 <h3 class="type-small-title font-bold">{project.name}</h3>
                 {project.status && (
                   <span class="text-dim text-xs shrink-0 ml-4">
-                    {formatProjectStatus(project.status, 'html')}
+                    {project.status}
                   </span>
                 )}
               </div>
@@ -220,13 +209,13 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       <h2 class="type-section-title mb-4">Open source and tools</h2>
       <div class="space-y-4">
         {
-          htmlOpenSource.map((project) => (
+          cv.openSource.map((project) => (
             <div class="bg-surface border border-heading/[0.06] rounded-bento p-4">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 class="type-small-title font-bold">{project.name}</h3>
                 {project.status && (
                   <span class="text-dim text-xs">
-                    {formatProjectStatus(project.status, 'html')}
+                    {project.status}
                   </span>
                 )}
               </div>
@@ -365,7 +354,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
 
         if (!download) return;
 
-        wrapper.dataset.cvFormat = activeFormat;
         link.href = download.href;
         link.download = download.filename;
         link.setAttribute('aria-label', `Download ${download.badge} CV`);
