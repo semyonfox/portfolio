@@ -3,7 +3,6 @@ title: 'The Mars Frontier'
 description: 'A Unity and Blender film pipeline for a spacecraft fan scene, plus a separate orbital-physics experiment.'
 tags: ['C#', 'Unity', 'Blender', 'Python']
 category: 'personal'
-spotlight: true
 order: 6
 ---
 

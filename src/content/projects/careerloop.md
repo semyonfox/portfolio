@@ -5,7 +5,6 @@ tags: ['TypeScript', 'React', 'TanStack Start', 'Supabase', 'Claude', 'Lovable']
 category: 'personal'
 source: private
 live: 'https://career-bloom-ai-82.lovable.app'
-spotlight: true
 order: 9
 ---
 

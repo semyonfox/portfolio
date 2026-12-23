@@ -8,7 +8,7 @@ export type PersonCategory =
   | 'comedy'
   | 'chess';
 
-export interface PersonLinks {
+interface PersonLinks {
   primary: string;
   youtube?: string;
   x?: string;
@@ -57,14 +57,14 @@ export const categoryLabels: Record<PersonCategory, string> = {
   comedy: 'Comedy / Entertainment',
 };
 
-type RawPerson = Omit<Person, 'summary' | 'links'> & {
-  summary?: string;
+export const peopleIn = (category: PersonCategory) =>
+  people
+    .filter((person) => person.category === category)
+    .sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name));
+
+type RawPerson = Omit<Person, 'links'> & {
   links?: Partial<PersonLinks>;
   wikiSearch?: string | false;
-};
-
-const buildSummary = (_tags: string[]) => {
-  return 'internet creator';
 };
 
 const rawPeople: RawPerson[] = [
@@ -859,7 +859,6 @@ const rawPeople: RawPerson[] = [
 
 export const people: Person[] = rawPeople.map((person) => ({
   ...person,
-  summary: person.summary ?? buildSummary(person.tags),
   links: {
     primary: person.links?.primary ?? person.href,
     youtube:

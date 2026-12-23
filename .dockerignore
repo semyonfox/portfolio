@@ -8,5 +8,4 @@ node_modules
 .github
 coverage
 docs
-jenkins
 *.log

@@ -1,36 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import { selectedProjectIds } from '../data/project-display';
+import type { CollectionEntry } from 'astro:content';
+import ProjectLinks from '../components/ProjectLinks.astro';
+import { getProjectGroups } from '../lib/content';
 import '../styles/projects.css';
 
-const projects = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const games = (await getCollection('games')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const projectById = new Map(projects.map((project) => [project.id, project]));
-const selectedProjects = selectedProjectIds.map((id) => {
-  const project = projectById.get(id);
-  if (!project) throw new Error(`Selected project is missing: ${id}`);
-  return project;
-});
+const { projectById, selected, interactiveGames, personal, academic } =
+  await getProjectGroups();
 
-const selectedIds = new Set<string>(selectedProjectIds);
-const interactiveGames = games.filter((game) => !selectedIds.has(game.id));
-const shownIds = new Set([
-  ...selectedProjectIds,
-  ...interactiveGames.map((game) => game.id),
-]);
-const remainingProjects = projects.filter((project) => !shownIds.has(project.id));
-const personalProjects = remainingProjects.filter(
-  (project) => project.data.category === 'personal',
-);
-const academicProjects = remainingProjects.filter(
-  (project) => project.data.category === 'academic',
-);
+// what the search box and filter buttons match against
+const finderData = ({ data }: CollectionEntry<'projects'>) => ({
+  'data-search':
+    `${data.title} ${data.description} ${data.tags.join(' ')}`.toLowerCase(),
+  'data-live': data.live ? 'true' : 'false',
+  'data-play': data.demo ? 'true' : 'false',
+  'data-download': data.downloads.length ? 'true' : 'false',
+});
 
 const gameLabel = (id: string) =>
   id === 'gacha-bot'
@@ -76,14 +62,11 @@ const gameLabel = (id: string) =>
       </div>
       <div class="project-bento-grid">
         {
-          selectedProjects.map((project, index) => (
+          selected.map((project, index) => (
             <article
               id={`project-${project.id}`}
               data-project-item
-              data-search={`${project.data.title} ${project.data.description} ${project.data.tags.join(' ')}`.toLowerCase()}
-              data-live={project.data.live ? 'true' : 'false'}
-              data-play={project.data.demo ? 'true' : 'false'}
-              data-download={project.data.downloads.length ? 'true' : 'false'}
+              {...finderData(project)}
               class:list={[
                 'project-bento-card',
                 `project-bento-${index + 1}`,
@@ -116,29 +99,7 @@ const gameLabel = (id: string) =>
                 </div>
                 <div class="project-actions">
                   <a href={`/projects/${project.id}`}>details &rarr;</a>
-                  {project.data.demo && (
-                    <a href={project.data.demo}>play &rarr;</a>
-                  )}
-                  {project.data.live && (
-                    <a
-                      href={project.data.live}
-                      target="_blank"
-                      rel="noopener noreferrer">live site &nearr;</a
-                    >
-                  )}
-                  {project.data.downloads.length > 0 && (
-                    <a href={`/projects/${project.id}#project-downloads`}>downloads &darr;</a>
-                  )}
-                  {project.data.source &&
-                    (project.data.source === 'private' ? (
-                      <span>private source</span>
-                    ) : (
-                      <a
-                        href={project.data.source}
-                        target="_blank"
-                        rel="noopener noreferrer">source &nearr;</a
-                      >
-                    ))}
+                  <ProjectLinks project={project} />
                 </div>
               </div>
             </article>
@@ -222,8 +183,8 @@ const gameLabel = (id: string) =>
       </div>
       {
         [
-          { title: 'Personal projects', projects: personalProjects },
-          { title: 'Coursework and team projects', projects: academicProjects },
+          { title: 'Personal projects', projects: personal },
+          { title: 'Coursework and team projects', projects: academic },
         ].map((group) => (
           <section class="project-plain-section" aria-label={group.title} data-project-group>
             <div class="project-plain-heading">
@@ -236,10 +197,7 @@ const gameLabel = (id: string) =>
                   id={`project-${project.id}`}
                   class="project-plain-row"
                   data-project-item
-                  data-search={`${project.data.title} ${project.data.description} ${project.data.tags.join(' ')}`.toLowerCase()}
-                  data-live={project.data.live ? 'true' : 'false'}
-                  data-play={project.data.demo ? 'true' : 'false'}
-                  data-download={project.data.downloads.length ? 'true' : 'false'}
+                  {...finderData(project)}
                 >
                   <div>
                     <h4>
@@ -252,29 +210,7 @@ const gameLabel = (id: string) =>
                   <div class="project-plain-side">
                     <span>{project.data.tags.slice(0, 2).join(', ')}</span>
                     <div class="project-actions">
-                      {project.data.demo && (
-                        <a href={project.data.demo}>play &rarr;</a>
-                      )}
-                      {project.data.live && (
-                        <a
-                          href={project.data.live}
-                          target="_blank"
-                          rel="noopener noreferrer">live site &nearr;</a
-                        >
-                      )}
-                      {project.data.downloads.length > 0 && (
-                        <a href={`/projects/${project.id}#project-downloads`}>downloads &darr;</a>
-                      )}
-                      {project.data.source &&
-                        (project.data.source === 'private' ? (
-                          <span>private source</span>
-                        ) : (
-                          <a
-                            href={project.data.source}
-                            target="_blank"
-                            rel="noopener noreferrer">source &nearr;</a
-                          >
-                        ))}
+                      <ProjectLinks project={project} />
                     </div>
                   </div>
                 </article>

@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import Chatbot from '../components/Chatbot.tsx';
 import '../styles/global.css';
-// self-hosted inter (latin subset covers all site content), same weights the google fonts link used to serve
+// self-hosted. the latin subset covers every character the site renders
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-400-italic.css';
 import '@fontsource/inter/latin-600.css';
@@ -37,7 +37,15 @@ const navLinks = [
   { href: '/blog', label: 'blog' },
   { href: '/cv', label: 'cv' },
   { href: '#contact', label: 'contact' },
-];
+].map((link) => ({
+  ...link,
+  current:
+    currentPath === link.href ||
+    (link.href !== '/' && currentPath.startsWith(link.href)),
+}));
+
+const fieldClass =
+  'w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors';
 ---
 
 <!doctype html>
@@ -67,7 +75,6 @@ const navLinks = [
       href="/favicon-16x16.png?v=2"
     />
     <link rel="manifest" href="/site.webmanifest" />
-    <!-- og -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -92,9 +99,7 @@ const navLinks = [
       Skip to main content
     </a>
 
-    <!-- nav -->
     <header
-      data-analytics-placement="header"
       class="sticky top-0 z-40 border-b border-border backdrop-blur-md bg-bg/80"
     >
       <div
@@ -115,14 +120,12 @@ const navLinks = [
                     href={link.href}
                     class:list={[
                       'relative pb-1 transition-colors',
-                      currentPath === link.href ||
-                      (link.href !== '/' && currentPath.startsWith(link.href))
+                      link.current
                         ? 'text-heading after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-fox after:rounded-full'
                         : 'text-muted hover:text-heading',
                     ]}
                     aria-current={
-                      currentPath === link.href ||
-                      (link.href !== '/' && currentPath.startsWith(link.href))
+                      link.current
                         ? 'page'
                         : undefined
                     }
@@ -134,7 +137,6 @@ const navLinks = [
             }
           </ul>
         </nav>
-        <!-- mobile menu button -->
         <button
           id="mobile-menu-btn"
           class="md:hidden grid h-11 w-11 place-items-center text-muted hover:text-heading transition-colors"
@@ -156,7 +158,6 @@ const navLinks = [
           </svg>
         </button>
       </div>
-      <!-- mobile nav -->
       <nav
         id="mobile-menu"
         class="hidden md:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-border"
@@ -170,14 +171,12 @@ const navLinks = [
                   href={link.href}
                   class:list={[
                     'flex min-h-11 items-center transition-colors',
-                    currentPath === link.href ||
-                    (link.href !== '/' && currentPath.startsWith(link.href))
+                    link.current
                       ? 'text-fox font-semibold before:mr-2 before:h-4 before:w-0.5 before:rounded-full before:bg-fox'
                       : 'text-muted hover:text-heading',
                   ]}
                   aria-current={
-                    currentPath === link.href ||
-                    (link.href !== '/' && currentPath.startsWith(link.href))
+                    link.current
                       ? 'page'
                       : undefined
                   }
@@ -195,9 +194,7 @@ const navLinks = [
       <slot />
     </main>
 
-    <!-- contact footer -->
     <footer
-      data-analytics-placement="footer"
       class="border-t border-border mt-24"
     >
       <div class="max-w-6xl mx-auto px-6 py-16">
@@ -224,7 +221,7 @@ const navLinks = [
                 autocomplete="name"
                 required
                 placeholder="Your name"
-                class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors"
+                class={fieldClass}
               />
               <label class="sr-only" for="contact-email">Your email</label>
               <input
@@ -234,7 +231,7 @@ const navLinks = [
                 autocomplete="email"
                 required
                 placeholder="Your email"
-                class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors"
+                class={fieldClass}
               />
               <label class="sr-only" for="contact-message">Your message</label>
               <textarea
@@ -243,7 +240,7 @@ const navLinks = [
                 required
                 placeholder="Your message"
                 rows="4"
-                class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors resize-none"
+                class={`${fieldClass} resize-none`}
               ></textarea>
               <div class="sr-only" aria-hidden="true">
                 <label for="contact-website">Website</label>
@@ -337,6 +334,8 @@ const navLinks = [
 
     <script>
       import { track, trackError, setTelemetryDisabled, telemetryDisabled } from '../lib/track';
+      const SENT_MESSAGE = 'Message sent. I’ll get back to you soon.';
+
       // fires on initial load and after every view-transition navigation
       document.addEventListener('astro:page-load', () => {
         track('screen_view');
@@ -345,7 +344,7 @@ const navLinks = [
         if (new URLSearchParams(location.search).get('contact') === 'sent') {
           const status = document.querySelector<HTMLElement>('#contact-status');
           if (status) {
-            status.textContent = 'Message sent. I’ll get back to you soon.';
+            status.textContent = SENT_MESSAGE;
           }
         }
       });
@@ -396,7 +395,7 @@ const navLinks = [
           track('action_completed');
           form.reset();
           if (status) {
-            status.textContent = 'Message sent. I’ll get back to you soon.';
+            status.textContent = SENT_MESSAGE;
           }
         } catch (error) {
           trackError('request_failed');
@@ -422,7 +421,7 @@ const navLinks = [
     </script>
 
     <script>
-      // query the current menu after every client-side page swap
+      // looked up per event because ClientRouter swaps the header out with the body
       const menuParts = () => {
         const btn = document.getElementById('mobile-menu-btn');
         const menu = document.getElementById('mobile-menu');

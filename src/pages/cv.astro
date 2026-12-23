@@ -4,21 +4,12 @@ import {
   cv,
   formatAwardDates,
   formatDate,
-  formatModules,
-  formatProjectStatus,
   formatStack,
-  projectSupports,
   textFor,
 } from '../data/cv';
 
 const defaultDownload = cv.downloads[0];
 const alternateDownload = cv.downloads[1];
-const htmlProjects = cv.projects.filter((project) =>
-  projectSupports(project, 'html'),
-);
-const htmlOpenSource = cv.openSource.filter((project) =>
-  projectSupports(project, 'html'),
-);
 const previousLeadershipRoles = cv.leadership.roleHistory
   .slice(0, -1)
   .map((role) => role.role)
@@ -34,7 +25,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       <div
         class="group relative flex shrink-0 items-stretch text-xs"
         data-cv-download
-        data-cv-format={defaultDownload.format}
         data-cv-options={JSON.stringify(cv.downloads)}
       >
         <a
@@ -109,12 +99,11 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       }
     </div>
 
-    <p class="type-body mb-4">{textFor(cv.summary, 'html')}</p>
+    <p class="type-body mb-4">{cv.summary}</p>
     <p class="text-dim text-xs mb-12">
       This page follows my current two-page CV. <a href="/cv.pdf" target="_blank" rel="noopener noreferrer" class="text-fox hover:underline">View the September 2026 PDF &rarr;</a>
     </p>
 
-    <!-- technical skills -->
     <div class="mb-12">
       <h2 class="type-section-title mb-4">
         {textFor(cv.sections.skills, 'html')}
@@ -131,7 +120,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       </div>
     </div>
 
-    <!-- education -->
     <div class="mb-12">
       <h2 class="type-section-title mb-4">
         {textFor(cv.sections.education, 'html')}
@@ -149,12 +137,11 @@ const previousLeadershipRoles = cv.leadership.roleHistory
           >
         </p>
         <p class="text-dim text-xs mt-2">
-          {formatModules(cv.education.modules, 'html')}
+          {cv.education.modules.join(', ')}
         </p>
       </div>
     </div>
 
-    <!-- honours -->
     <div class="mb-12">
       <h2 class="type-section-title mb-4">
         {textFor(cv.sections.awards, 'html')}
@@ -166,7 +153,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
               <div class="flex justify-between items-start">
                 <h3 class="type-small-title font-bold">
                   {award.title}
-                  {'context' in award && award.context ? `, ${award.context}` : ''}
                 </h3>
                 <span class="text-dim text-xs shrink-0 ml-4">
                   {formatAwardDates(award.dates, 'html')}
@@ -182,20 +168,19 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       </div>
     </div>
 
-    <!-- projects -->
     <div class="mb-12">
       <h2 class="type-section-title mb-4">
         {textFor(cv.sections.projects, 'html')}
       </h2>
       <div class="space-y-4">
         {
-          htmlProjects.map((project) => (
+          cv.projects.map((project) => (
             <div class="bg-surface border border-heading/[0.06] rounded-bento p-4">
               <div class="flex justify-between items-start">
                 <h3 class="type-small-title font-bold">{project.name}</h3>
                 {project.status && (
                   <span class="text-dim text-xs shrink-0 ml-4">
-                    {formatProjectStatus(project.status, 'html')}
+                    {project.status}
                   </span>
                 )}
               </div>
@@ -220,13 +205,13 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       <h2 class="type-section-title mb-4">Open source and tools</h2>
       <div class="space-y-4">
         {
-          htmlOpenSource.map((project) => (
+          cv.openSource.map((project) => (
             <div class="bg-surface border border-heading/[0.06] rounded-bento p-4">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 class="type-small-title font-bold">{project.name}</h3>
                 {project.status && (
                   <span class="text-dim text-xs">
-                    {formatProjectStatus(project.status, 'html')}
+                    {project.status}
                   </span>
                 )}
               </div>
@@ -243,7 +228,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       </div>
     </div>
 
-    <!-- work experience -->
     <div class="mb-12">
       <h2 class="type-section-title mb-4">
         {textFor(cv.sections.workExperience, 'html')}
@@ -263,7 +247,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       </div>
     </div>
 
-    <!-- leadership -->
     <div class="mb-12">
       <h2 class="type-section-title mb-4">
         {textFor(cv.sections.leadership, 'html')}
@@ -283,7 +266,6 @@ const previousLeadershipRoles = cv.leadership.roleHistory
       </div>
     </div>
 
-    <!-- interests -->
     <div>
       <h2 class="type-section-title mb-4">
         {textFor(cv.sections.interests, 'html')}
@@ -327,16 +309,8 @@ const previousLeadershipRoles = cv.leadership.roleHistory
         downloadOptions.map((download) => [download.format, download]),
       );
 
-      const renderDownloadLabel = (badge: string) =>
-        `<span>Download</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${badge}</span>`;
-
-      const renderOptionLabel = (format: DownloadFormat) => {
-        const option = downloads.get(format);
-
-        return option
-          ? `<span>${option.optionTitle}</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${option.badge}</span>`
-          : '';
-      };
+      const renderLabel = (text: string, badge: string) =>
+        `<span>${text}</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${badge}</span>`;
 
       const setMenuOpen = (open: boolean) => {
         if (
@@ -358,22 +332,21 @@ const previousLeadershipRoles = cv.leadership.roleHistory
           return;
         }
 
-        const activeFormat = format === 'zip' ? 'zip' : 'pdf';
-        const alternateFormat = activeFormat === 'pdf' ? 'zip' : 'pdf';
-        const download = downloads.get(activeFormat);
+        const alternateFormat = format === 'pdf' ? 'zip' : 'pdf';
+        const download = downloads.get(format);
+        const alternate = downloads.get(alternateFormat);
         const option = menu?.querySelector('[data-cv-option]');
 
-        if (!download) return;
+        if (!download || !alternate) return;
 
-        wrapper.dataset.cvFormat = activeFormat;
         link.href = download.href;
         link.download = download.filename;
         link.setAttribute('aria-label', `Download ${download.badge} CV`);
-        link.innerHTML = renderDownloadLabel(download.badge);
+        link.innerHTML = renderLabel('Download', download.badge);
 
         if (option instanceof HTMLButtonElement) {
           option.dataset.cvOption = alternateFormat;
-          option.innerHTML = renderOptionLabel(alternateFormat);
+          option.innerHTML = renderLabel(alternate.optionTitle, alternate.badge);
         }
       };
 

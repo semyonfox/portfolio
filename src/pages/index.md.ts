@@ -1,25 +1,12 @@
 import type { APIRoute } from 'astro';
 import { markdownResponse } from '../lib/markdown';
-import { getCollection } from 'astro:content';
+import { getGames, getPosts, getProjects, longDate } from '../lib/content';
 import { sourceLine } from '../lib/source';
 
-const fmtDate = (s: string) =>
-  new Date(s).toLocaleDateString('en-IE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-
 export const GET: APIRoute = async () => {
-  const projects = (await getCollection('projects')).sort(
-    (a, b) => a.data.order - b.data.order,
-  );
-  const posts = (await getCollection('blog')).sort(
-    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-  );
-  const games = (await getCollection('games')).sort(
-    (a, b) => a.data.order - b.data.order,
-  );
+  const projects = await getProjects();
+  const posts = await getPosts();
+  const games = await getGames();
   const featured = projects.find((p) => p.data.featured) || projects[0];
 
   const md = `# Semyon Fox
@@ -47,7 +34,7 @@ Stack: ${featured.data.tags.join(', ')}${featured.data.source ? `\n${sourceLine(
 
 ## Recent
 
-- Latest blog: [${posts[0].data.title}](/blog/${posts[0].id}), ${fmtDate(posts[0].data.date)}
+- Latest blog: [${posts[0].data.title}](/blog/${posts[0].id}), ${longDate(posts[0].data.date)}
 - Latest game: ${games[0].data.title} (${games[0].data.tech})
 
 ## Pages

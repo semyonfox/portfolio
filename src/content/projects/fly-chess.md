@@ -3,7 +3,6 @@ title: 'Fly Chess'
 description: 'A chess-learning experiment that uses fruit-fly connectome wiring as an artificial network structure.'
 tags: ['Python', 'PyTorch', 'Graph Learning', 'Chess']
 category: 'personal'
-spotlight: true
 image: '../../assets/projects/fly-chess.png'
 order: 3
 ---

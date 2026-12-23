@@ -1,18 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getGames, getPosts, getProjects } from '../lib/content';
 import profilePic from '../assets/profilepic.webp';
 
-const projects = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const posts = (await getCollection('blog')).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-);
-const games = (await getCollection('games')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const projects = await getProjects();
+const posts = await getPosts();
+const games = await getGames();
 
 const featured = projects.find((p) => p.data.featured) || projects[0];
 const betweenMoves = projects.find((project) => project.id === 'between-moves');
@@ -20,10 +14,36 @@ const flyChess = projects.find((project) => project.id === 'fly-chess');
 const afterMidnight = projects.find((project) => project.id === 'after-midnight');
 const latestPost = posts[0];
 const latestGame = games[0];
+
+const linkedinPosts = [
+  {
+    date: 'June 2026',
+    impressions: '479',
+    title: 'WebExpo Prague: AI, UX, and Product Lessons',
+    excerpt: 'I joined the University of Limerick Computer Society trip to Prague for WebExpo and came back with new ideas, new friends, and a stronger desire to see the world.',
+  },
+  {
+    date: 'Feb 2026',
+    impressions: '236',
+    title: 'CompSoc CTF 2026',
+    excerpt: 'Incredibly proud of what we achieved. As Auditor, it was rewarding to see months of planning come together for our biggest event yet, with students travelling from across Ireland to compete.',
+  },
+  {
+    date: 'Oct 2025',
+    impressions: '579',
+    title: 'Migrated from Google Photos to Immich',
+    excerpt: 'I ran out of storage on Google and didn\'t want to pay for more. More importantly, I realized I didn\'t want Google controlling all my family memories. Immich is fast, reliable, and surprisingly close to Google Photos.',
+  },
+  {
+    date: 'Aug 2025',
+    impressions: '1,339',
+    title: 'From Broken Laptop to Full Homelab',
+    excerpt: 'One year ago, my Dell XPS 15\'s hinge crushed the screen. What was once a great laptop was now half-useless. While researching what to do, I came across a video: "Turn it into a server." So I did.',
+  },
+];
 ---
 
 <Layout title="Semyon Fox | Developer, Swimmer, Builder">
-  <!-- hero -->
   <section class="pt-20 pb-16 md:pt-28 md:pb-20">
     <p class="type-kicker mb-4">CS &middot; University of Galway</p>
     <h1 class="type-hero mb-6">
@@ -31,7 +51,7 @@ const latestGame = games[0];
       <span class="text-muted">Swim</span><span class="text-fox">.</span><br />
       <span class="text-dim">Build</span><span class="text-fox">.</span>
     </h1>
-    <div class="hero-copy max-w-md">
+    <div class="max-w-md">
       <p class="type-body mb-8">
         I build things with code and break things with curiosity. Lately, that
         means tools for studying and swimming, <span class="hero-mark">games</span>,
@@ -40,14 +60,12 @@ const latestGame = games[0];
       <div class="flex gap-3">
         <a
           href="/projects"
-          data-analytics-placement="cta"
           class="bg-fox text-bg font-semibold text-sm px-5 py-2.5 rounded-lg hover:brightness-110 transition-all"
         >
           view projects
         </a>
         <a
           href="/blog"
-          data-analytics-placement="cta"
           class="border border-border text-muted font-medium text-sm px-5 py-2.5 rounded-lg hover:text-heading hover:border-muted transition-colors"
         >
           read blog
@@ -56,12 +74,10 @@ const latestGame = games[0];
     </div>
   </section>
 
-  <!-- bento grid -->
   <section class="pb-16">
     <h2 class="type-kicker mb-6">what i've been up to</h2>
 
     <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-      <!-- featured project (spans 2 rows) -->
       {
         featured && (
           <a
@@ -88,7 +104,6 @@ const latestGame = games[0];
         )
       }
 
-      <!-- game card -->
       {
         latestGame && (
           <a
@@ -121,7 +136,6 @@ const latestGame = games[0];
         )
       }
 
-      <!-- latest blog -->
       {
         latestPost && (
           <a
@@ -142,38 +156,26 @@ const latestGame = games[0];
         )
       }
 
-      <!-- newer work -->
       {
-        betweenMoves && (
-          <a
-            href={`/projects/${betweenMoves.id}`}
-            class="md:col-span-2 bg-surface border border-heading/[0.06] rounded-bento p-4 hover:border-heading/10 transition-colors group"
-          >
-            <p class="type-micro uppercase mb-1.5">project</p>
-            <h3 class="type-small-title group-hover:text-fox/90 transition-colors">
-              {betweenMoves.data.title}
-            </h3>
-            <p class="text-muted text-xs mt-1 line-clamp-2">
-              {betweenMoves.data.description}
-            </p>
-          </a>
-        )
-      }
-
-      {
-        flyChess && (
-          <a
-            href={`/projects/${flyChess.id}`}
-            class="md:col-span-2 bg-surface border border-heading/[0.06] rounded-bento p-4 hover:border-heading/10 transition-colors group"
-          >
-            <p class="type-micro uppercase mb-1.5">experiment</p>
-            <h3 class="type-small-title group-hover:text-fox/90 transition-colors">
-              {flyChess.data.title}
-            </h3>
-            <p class="text-muted text-xs mt-1 line-clamp-2">
-              {flyChess.data.description}
-            </p>
-          </a>
+        [
+          { label: 'project', project: betweenMoves },
+          { label: 'experiment', project: flyChess },
+        ].map(
+          ({ label, project }) =>
+            project && (
+              <a
+                href={`/projects/${project.id}`}
+                class="md:col-span-2 bg-surface border border-heading/[0.06] rounded-bento p-4 hover:border-heading/10 transition-colors group"
+              >
+                <p class="type-micro uppercase mb-1.5">{label}</p>
+                <h3 class="type-small-title group-hover:text-fox/90 transition-colors">
+                  {project.data.title}
+                </h3>
+                <p class="text-muted text-xs mt-1 line-clamp-2">
+                  {project.data.description}
+                </p>
+              </a>
+            ),
         )
       }
 
@@ -193,7 +195,6 @@ const latestGame = games[0];
     </div>
   </section>
 
-  <!-- linkedin -->
   <section class="pb-16">
     <div class="flex items-center gap-3 mb-6">
       <svg class="w-4 h-4 text-dim" fill="currentColor" viewBox="0 0 24 24"
@@ -205,86 +206,29 @@ const latestGame = games[0];
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-      <a
-        href="https://www.linkedin.com/in/semyon-fox-968685249/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-surface border border-heading/[0.06] rounded-bento p-5 hover:border-heading/10 transition-colors group"
-      >
-        <p class="text-dim text-xs mb-2">June 2026 &middot; 479 impressions</p>
-        <h3
-          class="type-small-title font-bold group-hover:text-fox/90 transition-colors mb-2"
-        >
-          WebExpo Prague: AI, UX, and Product Lessons
-        </h3>
-        <p class="text-muted text-xs leading-relaxed line-clamp-3">
-          I joined the University of Limerick Computer Society trip to Prague
-          for WebExpo and came back with new ideas, new friends, and a stronger
-          desire to see the world.
-        </p>
-      </a>
-
-      <a
-        href="https://www.linkedin.com/in/semyon-fox-968685249/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-surface border border-heading/[0.06] rounded-bento p-5 hover:border-heading/10 transition-colors group"
-      >
-        <p class="text-dim text-xs mb-2">Feb 2026 &middot; 236 impressions</p>
-        <h3
-          class="type-small-title font-bold group-hover:text-fox/90 transition-colors mb-2"
-        >
-          CompSoc CTF 2026
-        </h3>
-        <p class="text-muted text-xs leading-relaxed line-clamp-3">
-          Incredibly proud of what we achieved. As Auditor, it was rewarding to
-          see months of planning come together for our biggest event yet, with
-          students travelling from across Ireland to compete.
-        </p>
-      </a>
-
-      <a
-        href="https://www.linkedin.com/in/semyon-fox-968685249/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-surface border border-heading/[0.06] rounded-bento p-5 hover:border-heading/10 transition-colors group"
-      >
-        <p class="text-dim text-xs mb-2">Oct 2025 &middot; 579 impressions</p>
-        <h3
-          class="type-small-title font-bold group-hover:text-fox/90 transition-colors mb-2"
-        >
-          Migrated from Google Photos to Immich
-        </h3>
-        <p class="text-muted text-xs leading-relaxed line-clamp-3">
-          I ran out of storage on Google and didn't want to pay for more. More
-          importantly, I realized I didn't want Google controlling all my family
-          memories. Immich is fast, reliable, and surprisingly close to Google
-          Photos.
-        </p>
-      </a>
-
-      <a
-        href="https://www.linkedin.com/in/semyon-fox-968685249/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="bg-surface border border-heading/[0.06] rounded-bento p-5 hover:border-heading/10 transition-colors group"
-      >
-        <p class="text-dim text-xs mb-2">Aug 2025 &middot; 1,339 impressions</p>
-        <h3
-          class="type-small-title font-bold group-hover:text-fox/90 transition-colors mb-2"
-        >
-          From Broken Laptop to Full Homelab
-        </h3>
-        <p class="text-muted text-xs leading-relaxed line-clamp-3">
-          One year ago, my Dell XPS 15's hinge crushed the screen. What was once
-          a great laptop was now half-useless. While researching what to do, I
-          came across a video: "Turn it into a server." So I did.
-        </p>
-      </a>
+      {
+        linkedinPosts.map((post) => (
+          <a
+            href="https://www.linkedin.com/in/semyon-fox-968685249/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bg-surface border border-heading/[0.06] rounded-bento p-5 hover:border-heading/10 transition-colors group"
+          >
+            <p class="text-dim text-xs mb-2">
+              {post.date} &middot; {post.impressions} impressions
+            </p>
+            <h3 class="type-small-title font-bold group-hover:text-fox/90 transition-colors mb-2">
+              {post.title}
+            </h3>
+            <p class="text-muted text-xs leading-relaxed line-clamp-3">
+              {post.excerpt}
+            </p>
+          </a>
+        ))
+      }
     </div>
   </section>
 
-  <!-- about -->
   <section class="pb-16">
     <h2 class="type-section-title mb-6">About me</h2>
     <div class="grid md:grid-cols-[3fr_1fr] gap-8 items-start">
@@ -338,10 +282,6 @@ const latestGame = games[0];
 </Layout>
 
 <style>
-  .hero-copy {
-    position: relative;
-  }
-
   .hero-mark {
     color: #d4d0ca;
     font-weight: 600;

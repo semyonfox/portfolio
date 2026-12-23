@@ -19,7 +19,10 @@ const queryDomOnPageLoad = {
     },
   },
   create(context) {
-    if (path.extname(context.filename) !== '.astro') return {};
+    const inPageScript =
+      path.extname(context.filename) === '.astro' ||
+      path.basename(path.dirname(context.filename)) === 'scripts';
+    if (!inPageScript) return {};
     return {
       CallExpression(node) {
         const { callee } = node;

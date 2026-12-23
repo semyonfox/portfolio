@@ -37,24 +37,19 @@ against the current source before implementing it.
 - Do not expose private repository URLs in generated public documentation.
 
 `tests/content-style.test.mjs` checks content prose for em dashes, semicolons
-and bodies that open by repeating their description.
+and bodies that open by repeating their description. Site templates and the
+OpenAPI file are checked for em dashes too.
 
 ## Blog diagrams
 
 Mermaid sources live beside their blog post in `src/content/blog`, and generated
-SVG files live in `public/blog`. Keep the base filenames aligned. Render the
-Hermes diagrams with Mermaid CLI and the repository configuration:
+SVG files live in `public/blog`. Keep the base filenames aligned. Render each
+one with Mermaid CLI and the repository configuration, for example:
 
 ```bash
 vp dlx @mermaid-js/mermaid-cli@11.16.0 \
   -c scripts/mermaid.config.json \
   -i src/content/blog/hermes-architecture.mmd \
   -o public/blog/hermes-architecture.svg \
-  -b transparent
-
-vp dlx @mermaid-js/mermaid-cli@11.16.0 \
-  -c scripts/mermaid.config.json \
-  -i src/content/blog/hermes-loop.mmd \
-  -o public/blog/hermes-loop.svg \
   -b transparent
 ```

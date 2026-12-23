@@ -1,7 +1,7 @@
 #!/bin/sh
 # lint check before commit
 pnpm run lint || {
-  echo "lint failed, run 'pnpm run format' to fix"
+  echo "lint failed, see above. in a fresh checkout run 'pnpm astro sync' first"
   exit 1
 }
 

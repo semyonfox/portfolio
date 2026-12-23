@@ -209,6 +209,10 @@
 }
 
 .project-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
   color: #e8702a;
   text-decoration: none;
 }
@@ -456,13 +460,6 @@
 }
 
 @media (max-width: 900px) {
-  .project-actions a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: 4px;
-  }
-
   .project-bento-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: minmax(220px, auto);
@@ -532,10 +529,6 @@
 
   .project-bento-1 .project-bento-description {
     font-size: 0.875rem;
-  }
-
-  .project-bento-card .project-tags {
-    display: flex;
   }
 
   .project-game-tile,
@@ -619,11 +612,4 @@
     transition: none;
     transform: none;
   }
-}
-
-.project-actions a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 4px;
 }

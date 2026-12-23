@@ -3,7 +3,6 @@ title: 'TokenTelemetry'
 description: 'A Go CLI that reconciles coding-agent usage logs and reports token counts and historical API list cost.'
 tags: ['Go', 'SQLite', 'JSONL', 'CLI']
 category: 'personal'
-spotlight: true
 source: 'https://github.com/semyonfox/tokentelemetry'
 order: 8
 ---

@@ -11,10 +11,10 @@ The site is prerendered Astro with Preact and Tailwind CSS. The site assistant a
 | Path                 | Purpose                                                       |
 | -------------------- | ------------------------------------------------------------- |
 | `src/content/`       | projects, blog posts and games                                |
-| `src/`               | Astro pages, components and the markdown endpoints for agents |
+| `src/`               | Astro pages, browser scripts and the markdown endpoints       |
 | `api/`               | chat and contact API, with its OpenAPI schema                 |
 | `public/`            | static assets, game builds, the CV PDF and its LaTeX source   |
-| `tests/`             | Node tests for the chat request and telemetry clients         |
+| `tests/`             | Node tests for the clients, content style and pinned versions |
 | `tools/bench/`       | dev-only benchmark harness, never part of the build           |
 | `Dockerfile`         | site image: Vite+ build, then nginx                           |
 | `docker-compose.yml` | standalone stack with its own Cloudflare tunnel               |
@@ -33,7 +33,7 @@ vp run dev
 Before pushing, run:
 
 ```bash
-vp run check   # vp check (format, lint, types), astro check and tsc
+vp run check   # tsc, vp check (format, lint, types) and astro check
 vp run test
 vp run build
 cargo test --manifest-path api/Cargo.toml   # if you touched api/

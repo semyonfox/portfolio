@@ -1,10 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
+import { getPosts, longDate } from '../../lib/content';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-);
+const posts = await getPosts();
 ---
 
 <Layout
@@ -25,11 +23,7 @@ const posts = (await getCollection('blog')).sort(
             class="block bg-surface border border-heading/[0.06] rounded-bento p-6 hover:border-heading/10 transition-colors group"
           >
             <p class="text-dim text-xs mb-2">
-              {new Date(post.data.date).toLocaleDateString('en-IE', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
+              {longDate(post.data.date)}
             </p>
             <h2 class="type-card-title mb-2 group-hover:text-fox/90 transition-colors">
               {post.data.title}

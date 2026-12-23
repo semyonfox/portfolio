@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { id, data } = Astro.props.project;
+---
+
+{data.demo && <a href={data.demo}>play &rarr;</a>}
+{
+  data.live && (
+    <a href={data.live} target="_blank" rel="noopener noreferrer">
+      live site &nearr;
+    </a>
+  )
+}
+{
+  data.downloads.length > 0 && (
+    <a href={`/projects/${id}#project-downloads`}>downloads &darr;</a>
+  )
+}
+{
+  data.source &&
+    (data.source === 'private' ? (
+      <span>private source</span>
+    ) : (
+      <a href={data.source} target="_blank" rel="noopener noreferrer">
+        source &nearr;
+      </a>
+    ))
+}

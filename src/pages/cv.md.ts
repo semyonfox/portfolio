@@ -4,11 +4,8 @@ import {
   cv,
   formatAwardDates,
   formatDate,
-  formatModules,
-  formatProjectStatus,
   formatStack,
   portfolioUrl,
-  projectSupports,
   textFor,
   type CVAward,
   type CVProject,
@@ -22,52 +19,34 @@ const renderAward = (award: CVAward) => {
     return `- **${award.title}**: ${award.description} (${dates}), ${award.issuer}.`;
   }
 
-  const context = award.context ? `, ${award.context}` : '';
-  return `- **${award.title}**${context} (${dates}). ${award.description}`;
+  return `- **${award.title}** (${dates}). ${award.description}`;
 };
 
 const markdownUrl = (url: string) => `<${url}>`;
 
 const renderProject = (project: CVProject) => {
-  const status = project.status
-    ? formatProjectStatus(project.status, 'markdown')
-    : '';
-  const leadLinks =
-    project.links
-      ?.filter((link) => link.placement === 'lead')
-      .map((link) => markdownUrl(link.url)) ?? [];
-  const tailLinks =
-    project.links
-      ?.filter((link) => link.placement !== 'lead')
-      .map((link) =>
-        link.label
-          ? `${link.label} ${markdownUrl(link.url)}`
-          : markdownUrl(link.url),
-      ) ?? [];
-  const lead = [...leadLinks, status].filter(Boolean).join('. ');
-  const heading = `**${project.name}**: ${lead ? `${lead}. ` : ''}${formatStack(project.stack, 'markdown')}.`;
+  const links =
+    project.links?.map((link) =>
+      link.label
+        ? `${link.label} ${markdownUrl(link.url)}`
+        : markdownUrl(link.url),
+    ) ?? [];
+  const status = project.status ? `${project.status}. ` : '';
+  const heading = `**${project.name}**: ${status}${formatStack(project.stack, 'markdown')}.`;
 
   return `- ${[
     heading,
     textFor(project.description, 'markdown'),
-    ...tailLinks.map((link) => `${link}.`),
+    ...links.map((link) => `${link}.`),
   ].join(' ')}`;
 };
 
-const markdownProjects = cv.projects.filter((project) =>
-  projectSupports(project, 'markdown'),
-);
-const markdownOpenSource = cv.openSource.filter((project) =>
-  projectSupports(project, 'markdown'),
-);
 const markdownContact = (href: string) => href.replace(/^mailto:/, '');
 const renderRepairEntry = (entry: CVRepairEntry) => {
   const workplace = [entry.organisation, entry.location]
     .filter(Boolean)
     .join(', ');
-  const context = [entry.context, entry.year].filter(Boolean).join(', ');
-
-  return `**${entry.title}**, ${workplace} (${context})\n\n${entry.description}`;
+  return `**${entry.title}**, ${workplace} (${entry.context})\n\n${entry.description}`;
 };
 const roleHistory = cv.leadership.roleHistory
   .map((role) => `${role.role} (${role.period})`)
@@ -79,7 +58,7 @@ ${cv.person.location} · ${cv.person.contacts.map((contact) => markdownContact(c
 
 ${cv.downloads.map((download) => `${download.optionTitle}: <${portfolioUrl(download.href)}>`).join('\n')}
 
-${textFor(cv.summary, 'markdown')}
+${cv.summary}
 
 ## ${textFor(cv.sections.skills, 'markdown')}
 
@@ -91,7 +70,7 @@ ${cv.skills.map((skill) => `- ${skill.label}: ${skill.items.join(', ')}`).join('
 
 ${cv.education.year.replace('Year', 'year')} · ${cv.education.distinctionPeriod}: ${cv.education.distinction}
 
-Modules: ${formatModules(cv.education.modules, 'markdown')}
+Modules: ${cv.education.modules.join(', ')}
 
 ## ${textFor(cv.sections.awards, 'markdown')}
 
@@ -99,13 +78,13 @@ ${cv.awards.map(renderAward).join('\n')}
 
 ## ${textFor(cv.sections.projects, 'markdown')}
 
-${markdownProjects.map(renderProject).join('\n')}
+${cv.projects.map(renderProject).join('\n')}
 
 See full list at <${portfolioUrl(cv.projectsIndex.href)}>.
 
 ## Open source and tools
 
-${markdownOpenSource.map(renderProject).join('\n')}
+${cv.openSource.map(renderProject).join('\n')}
 
 ## ${textFor(cv.sections.workExperience, 'markdown')}
 

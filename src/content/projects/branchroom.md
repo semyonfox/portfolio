@@ -3,7 +3,6 @@ title: 'Branchroom'
 description: 'An independent Gitea fork exploring isolated Git workspaces and explicit access grants.'
 tags: ['Go', 'Git', 'Access Control']
 category: 'personal'
-spotlight: true
 order: 7
 ---
 

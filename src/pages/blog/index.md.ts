@@ -1,18 +1,9 @@
 import type { APIRoute } from 'astro';
 import { markdownResponse } from '../../lib/markdown';
-import { getCollection } from 'astro:content';
-
-const fmtDate = (s: string) =>
-  new Date(s).toLocaleDateString('en-IE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+import { getPosts, longDate } from '../../lib/content';
 
 export const GET: APIRoute = async () => {
-  const posts = (await getCollection('blog')).sort(
-    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-  );
+  const posts = await getPosts();
 
   const md = `# Blog
 
@@ -21,7 +12,7 @@ Thoughts, experiences, and things I've learned. ${posts.length} posts.
 ${posts
   .map(
     (p) =>
-      `## [${p.data.title}](/blog/${p.id})\n\n${fmtDate(p.data.date)} · ${p.data.author}\n\n${p.data.description}`,
+      `## [${p.data.title}](/blog/${p.id})\n\n${longDate(p.data.date)} · ${p.data.author}\n\n${p.data.description}`,
   )
   .join('\n\n')}
 `;

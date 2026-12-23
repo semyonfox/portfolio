@@ -1,38 +1,14 @@
 import type { APIRoute } from 'astro';
 import { markdownResponse } from '../lib/markdown';
-import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { getProjectGroups } from '../lib/content';
 import { sourceLine } from '../lib/source';
-import { selectedProjectIds } from '../data/project-display';
 
 export const GET: APIRoute = async () => {
-  const projects = (await getCollection('projects')).sort(
-    (a, b) => a.data.order - b.data.order,
-  );
-  const games = (await getCollection('games')).sort(
-    (a, b) => a.data.order - b.data.order,
-  );
-  const projectById = new Map(projects.map((project) => [project.id, project]));
-  const selected = selectedProjectIds.map((id) => {
-    const project = projectById.get(id);
-    if (!project) throw new Error(`Selected project is missing: ${id}`);
-    return project;
-  });
+  const { selected, interactiveGames, personal, academic } =
+    await getProjectGroups();
 
-  const selectedIds = new Set<string>(selectedProjectIds);
-  const interactiveGames = games.filter((game) => !selectedIds.has(game.id));
-  const shownIds = new Set([
-    ...selectedProjectIds,
-    ...interactiveGames.map((game) => game.id),
-  ]);
-  const remaining = projects.filter((project) => !shownIds.has(project.id));
-  const personal = remaining.filter(
-    (project) => project.data.category === 'personal',
-  );
-  const academic = remaining.filter(
-    (project) => project.data.category === 'academic',
-  );
-
-  const renderProject = (project: (typeof projects)[number]) => {
+  const renderProject = (project: CollectionEntry<'projects'>) => {
     const links = [
       project.data.source ? sourceLine(project.data.source) : null,
       project.data.live ? `Live: ${project.data.live}` : null,
@@ -52,7 +28,7 @@ export const GET: APIRoute = async () => {
       .join('\n');
   };
 
-  const renderGame = (game: (typeof games)[number]) => {
+  const renderGame = (game: CollectionEntry<'games'>) => {
     const links = [
       game.data.embed ? `Open: /games#${game.id}` : null,
       game.data.source ? sourceLine(game.data.source) : null,
@@ -72,7 +48,11 @@ export const GET: APIRoute = async () => {
       .join('\n');
   };
 
-  const count = selected.length + interactiveGames.length + remaining.length;
+  const count =
+    selected.length +
+    interactiveGames.length +
+    personal.length +
+    academic.length;
   const markdown = `# Projects
 
 Software for swimming, study, chess, games and the systems that run them. ${count} distinct entries.

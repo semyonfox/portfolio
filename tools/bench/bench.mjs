@@ -12,17 +12,6 @@ const ROOT_DIR = path.resolve(import.meta.dirname, '../..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const DEFAULT_OUT = path.join(ROOT_DIR, 'tools/bench/results/latest.json');
 
-const HTTP_ROUTES = [
-  { slug: 'home', path: '/' },
-  { slug: 'projects', path: '/projects/' },
-  { slug: 'blog', path: '/blog/' },
-  { slug: 'cv', path: '/cv/' },
-  { slug: 'gallery', path: '/gallery/' },
-  { slug: 'people', path: '/people/' },
-  { slug: 'games', path: '/games/' },
-  { slug: 'index_md', path: '/index.md' },
-];
-
 const BROWSER_ROUTES = [
   { slug: 'home', path: '/' },
   { slug: 'projects', path: '/projects/' },
@@ -30,6 +19,12 @@ const BROWSER_ROUTES = [
   { slug: 'cv', path: '/cv/' },
   { slug: 'gallery', path: '/gallery/' },
   { slug: 'people', path: '/people/' },
+];
+
+const HTTP_ROUTES = [
+  ...BROWSER_ROUTES,
+  { slug: 'games', path: '/games/' },
+  { slug: 'index_md', path: '/index.md' },
 ];
 
 function parseArgs(argv) {
@@ -166,7 +161,7 @@ function runBuild() {
       try {
         fs.rmSync(rssFile, { force: true });
       } catch {
-        // ignore cleanup error
+        // a leftover temp file doesn't affect the result
       }
     }
   } else {
@@ -356,7 +351,7 @@ function startStaticServer(rootDir, port) {
 
 async function measureHttpRoute(baseUrl, routePath, runs) {
   const url = `${baseUrl}${routePath}`;
-  // Warmup
+  // two unmeasured requests so the first sample isn't paying for cold file reads
   await httpGetTimed(url);
   await httpGetTimed(url);
 
@@ -404,7 +399,7 @@ function findChromeBinary() {
       const found = execFileSync('which', [bin], { encoding: 'utf8' }).trim();
       if (found) return found;
     } catch {
-      // continue
+      // not installed, try the next name
     }
   }
   const pwRoot = path.join(os.homedir(), '.cache', 'ms-playwright');
@@ -484,7 +479,7 @@ async function waitForCdpTarget(port, timeoutMs = 30000) {
         if (page) return page.webSocketDebuggerUrl;
       }
     } catch {
-      // retry
+      // chromium isn't listening yet
     }
     await new Promise((r) => setTimeout(r, 150));
   }
@@ -529,7 +524,7 @@ async function measureBrowserVitals(
     await client.send('Runtime.enable');
     await client.send('Network.setCacheDisabled', { cacheDisabled: true });
 
-    // Inject PerformanceObserver for LCP & CLS before any document script runs
+    // observers have to exist before the page's own scripts or they miss early entries
     await client.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `
         window.__benchVitals = { lcp: 0, cls: 0 };
@@ -553,7 +548,7 @@ async function measureBrowserVitals(
       `,
     });
 
-    // Warm up the renderer/font/GPU pipeline before measuring routes
+    // the first navigation also starts the renderer and loads fonts, so throw it away
     await client.send('Page.navigate', { url: `${baseUrl}/` });
     await new Promise((r) => setTimeout(r, 800));
 
@@ -570,7 +565,7 @@ async function measureBrowserVitals(
       };
 
       for (let runIdx = 0; runIdx < browserRuns; runIdx++) {
-        // Navigate to about:blank between runs so navigation timing & paint entries reset cleanly
+        // about:blank resets the navigation timing and paint entries
         await client.send('Page.navigate', { url: 'about:blank' });
         await new Promise((r) => setTimeout(r, 80));
 
@@ -593,7 +588,7 @@ async function measureBrowserVitals(
           loadPromise,
           new Promise((r) => setTimeout(r, 15000)),
         ]);
-        // Allow LCP/CLS observers to settle
+        // lcp and cls entries can arrive after load
         await new Promise((r) => setTimeout(r, 350));
 
         const evalRes = await client.send('Runtime.evaluate', {
@@ -669,7 +664,7 @@ async function measureBrowserVitals(
         retryDelay: 100,
       });
     } catch {
-      // ignore temp profile cleanup races
+      // chromium can still be writing its profile as it exits
     }
   }
 

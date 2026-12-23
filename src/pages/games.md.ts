@@ -1,12 +1,10 @@
 import type { APIRoute } from 'astro';
 import { markdownResponse } from '../lib/markdown';
-import { getCollection } from 'astro:content';
+import { getGames } from '../lib/content';
 import { sourceLine } from '../lib/source';
 
 export const GET: APIRoute = async () => {
-  const games = (await getCollection('games')).sort(
-    (a, b) => a.data.order - b.data.order,
-  );
+  const games = await getGames();
 
   const md = `# Games and apps
 
@@ -27,7 +25,7 @@ ${games
       g.data.description,
       '',
       `Tech: ${g.data.tech}`,
-      links ? links : null,
+      links || null,
     ]
       .filter((s) => s !== null)
       .join('\n');

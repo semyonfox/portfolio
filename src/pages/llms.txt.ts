@@ -1,18 +1,9 @@
 import type { APIRoute } from 'astro';
-import { getCollection, getEntry } from 'astro:content';
-import { selectedProjectIds } from '../data/project-display';
+import { getPosts, getProjectGroups } from '../lib/content';
 
 export const GET: APIRoute = async () => {
-  const projects = await Promise.all(
-    selectedProjectIds.map(async (id) => {
-      const project = await getEntry('projects', id);
-      if (!project) throw new Error(`Selected project is missing: ${id}`);
-      return project;
-    }),
-  );
-  const posts = (await getCollection('blog')).sort(
-    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-  );
+  const { selected } = await getProjectGroups();
+  const posts = await getPosts();
 
   return new Response(`# Semyon Fox
 
@@ -32,7 +23,7 @@ The site permits crawling. Its full crawl policy and sitemap are at https://semy
 
 ## Selected technical work
 
-${projects
+${selected
   .map(
     ({ id, data }) =>
       `- [${data.title}](https://semyon.ie/projects/${id}): ${data.description}`,
