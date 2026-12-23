@@ -37,7 +37,15 @@ const navLinks = [
   { href: '/blog', label: 'blog' },
   { href: '/cv', label: 'cv' },
   { href: '#contact', label: 'contact' },
-];
+].map((link) => ({
+  ...link,
+  current:
+    currentPath === link.href ||
+    (link.href !== '/' && currentPath.startsWith(link.href)),
+}));
+
+const fieldClass =
+  'w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors';
 ---
 
 <!doctype html>
@@ -114,14 +122,12 @@ const navLinks = [
                     href={link.href}
                     class:list={[
                       'relative pb-1 transition-colors',
-                      currentPath === link.href ||
-                      (link.href !== '/' && currentPath.startsWith(link.href))
+                      link.current
                         ? 'text-heading after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-fox after:rounded-full'
                         : 'text-muted hover:text-heading',
                     ]}
                     aria-current={
-                      currentPath === link.href ||
-                      (link.href !== '/' && currentPath.startsWith(link.href))
+                      link.current
                         ? 'page'
                         : undefined
                     }
@@ -169,14 +175,12 @@ const navLinks = [
                   href={link.href}
                   class:list={[
                     'flex min-h-11 items-center transition-colors',
-                    currentPath === link.href ||
-                    (link.href !== '/' && currentPath.startsWith(link.href))
+                    link.current
                       ? 'text-fox font-semibold before:mr-2 before:h-4 before:w-0.5 before:rounded-full before:bg-fox'
                       : 'text-muted hover:text-heading',
                   ]}
                   aria-current={
-                    currentPath === link.href ||
-                    (link.href !== '/' && currentPath.startsWith(link.href))
+                    link.current
                       ? 'page'
                       : undefined
                   }
@@ -222,7 +226,7 @@ const navLinks = [
                 autocomplete="name"
                 required
                 placeholder="Your name"
-                class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors"
+                class={fieldClass}
               />
               <label class="sr-only" for="contact-email">Your email</label>
               <input
@@ -232,7 +236,7 @@ const navLinks = [
                 autocomplete="email"
                 required
                 placeholder="Your email"
-                class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors"
+                class={fieldClass}
               />
               <label class="sr-only" for="contact-message">Your message</label>
               <textarea
@@ -241,7 +245,7 @@ const navLinks = [
                 required
                 placeholder="Your message"
                 rows="4"
-                class="w-full bg-surface border border-border rounded-lg px-4 py-3 text-base sm:text-sm text-heading placeholder:text-dim focus:outline-none focus:border-fox/50 focus:ring-1 focus:ring-fox/25 transition-colors resize-none"
+                class={`${fieldClass} resize-none`}
               ></textarea>
               <div class="sr-only" aria-hidden="true">
                 <label for="contact-website">Website</label>
@@ -335,6 +339,8 @@ const navLinks = [
 
     <script>
       import { track, trackError, setTelemetryDisabled, telemetryDisabled } from '../lib/track';
+      const SENT_MESSAGE = 'Message sent. I’ll get back to you soon.';
+
       // fires on initial load and after every view-transition navigation
       document.addEventListener('astro:page-load', () => {
         track('screen_view');
@@ -343,7 +349,7 @@ const navLinks = [
         if (new URLSearchParams(location.search).get('contact') === 'sent') {
           const status = document.querySelector<HTMLElement>('#contact-status');
           if (status) {
-            status.textContent = 'Message sent. I’ll get back to you soon.';
+            status.textContent = SENT_MESSAGE;
           }
         }
       });
@@ -394,7 +400,7 @@ const navLinks = [
           track('action_completed');
           form.reset();
           if (status) {
-            status.textContent = 'Message sent. I’ll get back to you soon.';
+            status.textContent = SENT_MESSAGE;
           }
         } catch (error) {
           trackError('request_failed');

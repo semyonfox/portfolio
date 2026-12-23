@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection, render } from 'astro:content';
+import { getPosts, longDate } from '../../lib/content';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -12,9 +13,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const posts = (await getCollection('blog')).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-);
+const posts = await getPosts();
 const currentPostIndex = posts.findIndex(({ id }) => id === post.id);
 const previousPost = posts[currentPostIndex - 1];
 const nextPost = posts[currentPostIndex + 1];
@@ -31,13 +30,7 @@ const nextPost = posts[currentPostIndex + 1];
       >&larr; back to blog</a
     >
     <p class="text-dim text-xs mb-3">
-      {
-        new Date(post.data.date).toLocaleDateString('en-IE', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        })
-      }
+      {longDate(post.data.date)}
       &middot; {post.data.author}
     </p>
     {

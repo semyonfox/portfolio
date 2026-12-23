@@ -12,17 +12,6 @@ const ROOT_DIR = path.resolve(import.meta.dirname, '../..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const DEFAULT_OUT = path.join(ROOT_DIR, 'tools/bench/results/latest.json');
 
-const HTTP_ROUTES = [
-  { slug: 'home', path: '/' },
-  { slug: 'projects', path: '/projects/' },
-  { slug: 'blog', path: '/blog/' },
-  { slug: 'cv', path: '/cv/' },
-  { slug: 'gallery', path: '/gallery/' },
-  { slug: 'people', path: '/people/' },
-  { slug: 'games', path: '/games/' },
-  { slug: 'index_md', path: '/index.md' },
-];
-
 const BROWSER_ROUTES = [
   { slug: 'home', path: '/' },
   { slug: 'projects', path: '/projects/' },
@@ -30,6 +19,12 @@ const BROWSER_ROUTES = [
   { slug: 'cv', path: '/cv/' },
   { slug: 'gallery', path: '/gallery/' },
   { slug: 'people', path: '/people/' },
+];
+
+const HTTP_ROUTES = [
+  ...BROWSER_ROUTES,
+  { slug: 'games', path: '/games/' },
+  { slug: 'index_md', path: '/index.md' },
 ];
 
 function parseArgs(argv) {

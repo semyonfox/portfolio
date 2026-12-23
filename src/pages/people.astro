@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { categoryLabels, categoryOrder, people, type PersonCategory } from '../data/people';
+import { categoryLabels, categoryOrder, peopleIn, type Person, type PersonCategory } from '../data/people';
 import { researchMap } from '../data/people-research';
 import semanticGraph from '../data/people-graph.json';
 
@@ -75,13 +75,8 @@ const categoryMeta: Record<
 };
 
 const grouped = Object.fromEntries(
-  categoryOrder.map((category) => [
-    category,
-    people
-      .filter((person) => person.category === category)
-      .sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name)),
-  ]),
-) as Record<PersonCategory, typeof people>;
+  categoryOrder.map((category) => [category, peopleIn(category)]),
+) as Record<PersonCategory, Person[]>;
 
 const graphColors: Record<PersonCategory, string> = {
   dev: '#e8702a',
@@ -758,27 +753,17 @@ const clientGraphData = JSON.stringify({
       ),
     );
 
-    const nodeGlows = new Map<string, Element>();
-    const nodeRings = new Map<string, Element>();
-    const nodeFocuses = new Map<string, Element>();
-    const nodeCores = new Map<string, Element>();
-
-    for (const el of graphSvg.querySelectorAll('[data-node-glow]')) {
-      const slug = el.getAttribute('data-node-glow');
-      if (slug) nodeGlows.set(slug, el);
-    }
-    for (const el of graphSvg.querySelectorAll('[data-node-ring]')) {
-      const slug = el.getAttribute('data-node-ring');
-      if (slug) nodeRings.set(slug, el);
-    }
-    for (const el of graphSvg.querySelectorAll('[data-node-focus]')) {
-      const slug = el.getAttribute('data-node-focus');
-      if (slug) nodeFocuses.set(slug, el);
-    }
-    for (const el of graphSvg.querySelectorAll('[data-node-core]')) {
-      const slug = el.getAttribute('data-node-core');
-      if (slug) nodeCores.set(slug, el);
-    }
+    const bySlug = (attribute: string) =>
+      new Map(
+        Array.from(
+          graphSvg.querySelectorAll(`[${attribute}]`),
+          (el): [string, Element] => [el.getAttribute(attribute) ?? '', el],
+        ),
+      );
+    const nodeGlows = bySlug('data-node-glow');
+    const nodeRings = bySlug('data-node-ring');
+    const nodeFocuses = bySlug('data-node-focus');
+    const nodeCores = bySlug('data-node-core');
 
     const neighborsBySlug = new Map<string, Set<string>>();
     for (const edge of edgeEls) {

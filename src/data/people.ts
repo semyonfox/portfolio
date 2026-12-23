@@ -57,6 +57,11 @@ export const categoryLabels: Record<PersonCategory, string> = {
   comedy: 'Comedy / Entertainment',
 };
 
+export const peopleIn = (category: PersonCategory) =>
+  people
+    .filter((person) => person.category === category)
+    .sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name));
+
 type RawPerson = Omit<Person, 'links'> & {
   links?: Partial<PersonLinks>;
   wikiSearch?: string | false;

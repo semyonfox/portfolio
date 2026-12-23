@@ -316,16 +316,8 @@ const previousLeadershipRoles = cv.leadership.roleHistory
         downloadOptions.map((download) => [download.format, download]),
       );
 
-      const renderDownloadLabel = (badge: string) =>
-        `<span>Download</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${badge}</span>`;
-
-      const renderOptionLabel = (format: DownloadFormat) => {
-        const option = downloads.get(format);
-
-        return option
-          ? `<span>${option.optionTitle}</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${option.badge}</span>`
-          : '';
-      };
+      const renderLabel = (text: string, badge: string) =>
+        `<span>${text}</span><span class="type-micro font-semibold uppercase tracking-[0.08em]">${badge}</span>`;
 
       const setMenuOpen = (open: boolean) => {
         if (
@@ -347,21 +339,21 @@ const previousLeadershipRoles = cv.leadership.roleHistory
           return;
         }
 
-        const activeFormat = format === 'zip' ? 'zip' : 'pdf';
-        const alternateFormat = activeFormat === 'pdf' ? 'zip' : 'pdf';
-        const download = downloads.get(activeFormat);
+        const alternateFormat = format === 'pdf' ? 'zip' : 'pdf';
+        const download = downloads.get(format);
+        const alternate = downloads.get(alternateFormat);
         const option = menu?.querySelector('[data-cv-option]');
 
-        if (!download) return;
+        if (!download || !alternate) return;
 
         link.href = download.href;
         link.download = download.filename;
         link.setAttribute('aria-label', `Download ${download.badge} CV`);
-        link.innerHTML = renderDownloadLabel(download.badge);
+        link.innerHTML = renderLabel('Download', download.badge);
 
         if (option instanceof HTMLButtonElement) {
           option.dataset.cvOption = alternateFormat;
-          option.innerHTML = renderOptionLabel(alternateFormat);
+          option.innerHTML = renderLabel(alternate.optionTitle, alternate.badge);
         }
       };
 
