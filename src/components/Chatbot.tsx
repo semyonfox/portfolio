@@ -107,7 +107,7 @@ export default function Chatbot() {
       // drop the unanswered message so a retry doesn't send or show it twice
       setMessages((prev) => prev.filter((message) => message !== userMsg));
       setFailure(content);
-      setInput((current) => current || text);
+      setInput((current) => (current ? `${text} ${current}` : text));
     };
 
     try {
