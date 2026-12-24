@@ -13,17 +13,17 @@ void test('long conversations remain sendable with latest five turns', () => {
   assert.equal(history.length, 100);
 });
 
-void test('request respects UTF-8 content and serialized body limits', () => {
+void test('request respects character and serialized body limits', () => {
   const history = Array.from({ length: 40 }, () => ({
     role: 'assistant',
     content: 'x'.repeat(4000),
   }));
-  const latest = { role: 'user', content: 'é'.repeat(2000) };
+  const latest = { role: 'user', content: 'é'.repeat(4000) };
   const body = chatRequest(history, latest);
   assert.equal(Buffer.byteLength(body) <= 16 * 1024, true);
   assert.equal(JSON.parse(body).messages.at(-1).content, latest.content);
   assert.equal(
-    chatRequest([], { role: 'user', content: 'é'.repeat(2001) }),
+    chatRequest([], { role: 'user', content: 'é'.repeat(4001) }),
     undefined,
   );
   assert.equal(

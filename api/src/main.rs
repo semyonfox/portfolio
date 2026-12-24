@@ -2,7 +2,7 @@ mod contact;
 
 use axum::{
     Json, Router,
-    extract::{ConnectInfo, DefaultBodyLimit, State},
+    extract::{ConnectInfo, DefaultBodyLimit, State, rejection::JsonRejection},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
 };
@@ -15,7 +15,7 @@ use std::{
 };
 use tower_http::cors::CorsLayer;
 
-use contact::{ContactEmailConfig, contact_handler};
+use contact::{ContactEmailConfig, MAX_CONTACT_BODY_BYTES, contact_handler};
 
 const MAX_MESSAGES: usize = 40;
 const MAX_CONTENT_LEN: usize = 4000;
@@ -81,7 +81,7 @@ Selected work:
 - Irish Rail Nabber: a Python collector polls train positions every three seconds into TimescaleDB, and a Rust API feeds a live map and delay dashboard. The NTA bus feed is separate and has a one-request-per-minute shared budget. /projects#project-irish-rail
 - Between Moves: a private chess-review alpha. It imports Chess.com, Lichess and PGN games, runs Stockfish analysis in background jobs, and turns mistakes into practice exercises. Optional model explanations are checked against engine lines. There is no public paid launch or verified coaching-quality benchmark. /projects#project-between-moves
 - Fly Chess: a research prototype whose artificial chess policy and value network uses public fruit-fly connectome wiring. The full graph uses 139,255 source neurons; a 2,048-unit graph is a comparison. Training and tactical search results are kept separate. It is not a biological simulation and has no measured Elo. /projects#project-fly-chess
-- After Midnight: a native Linux Unity house game with four tidy-up stages, object carrying, saved progress and a garden. Blender-baked room lighting combines with runtime interaction, cloth, plant motion and reflections. The current version has no verified browser export. /projects#project-after-midnight
+- After Midnight: a Unity house game with four tidy-up stages, object carrying, saved progress and a garden. Blender-baked room lighting combines with runtime interaction, cloth, plant motion and reflections. Version 0.7.4 is playable in the browser at /games#after-midnight and also runs as a native Linux prototype, which has had more testing. /projects#project-after-midnight
 - The Mars Frontier: a Star Trek fan-scene film pipeline with paired Unity and Blender renders from recorded poses, plus a later Blender cut. The separate MarsPhysics scene is force-driven; the cinematic movement is authored. Ship models are credited third-party assets. The full film is not on the public site while inherited texture provenance is unresolved. /projects#project-mars-frontier
 - Branchroom: an independent Gitea fork adding isolated restricted Git stores, explicit user grants, revocable clone locators and Git HTTP access checks. The private deployment has synthetic access tests. It is a fork, not an original Git hosting platform. /projects#project-branchroom
 - TokenTelemetry: a community-derived usage tool extended with a Go CLI for local Claude Code, Codex, Gemini, OpenCode, Hermes and Pi records. Reported dollar amounts are historical API list value, not invoices. /projects#project-tokentelemetry
@@ -208,7 +208,7 @@ fn validate(req: &ChatRequest) -> Result<(), &'static str> {
         if m.content.trim().is_empty() {
             return Err("message content must not be empty");
         }
-        if m.content.len() > MAX_CONTENT_LEN {
+        if m.content.chars().count() > MAX_CONTENT_LEN {
             return Err("message content too long");
         }
         if m.role != "user" && m.role != "assistant" && m.role != "system" {
@@ -252,7 +252,9 @@ fn needs_source_check(messages: &[ChatMessage]) -> bool {
         "whats your source",
         "what is your source",
         "your source",
-        "source for",
+        "what's the source for",
+        "what is the source for",
+        "source for that",
         "source please",
         "source pls",
         "give me a source",
@@ -263,18 +265,29 @@ fn needs_source_check(messages: &[ChatMessage]) -> bool {
         trimmed,
         "source" | "source?" | "source:" | "sources" | "sources?"
     );
+    // whole words only, or "prove" matches improve and "cite" matches excited
+    let asks_for_evidence = content.split(|c: char| !c.is_alphanumeric()).any(|word| {
+        matches!(
+            word,
+            "quote"
+                | "quotes"
+                | "quoted"
+                | "cite"
+                | "cited"
+                | "citation"
+                | "citations"
+                | "evidence"
+                | "prove"
+                | "proven"
+        )
+    });
     [
-        "quote",
-        "cite",
-        "citation",
         "where does it say",
         "where did he say",
         "show me where",
         "exact line",
         "line in context",
         "in context",
-        "evidence",
-        "prove",
         "supporting line",
         "is that true",
         "i don't think so",
@@ -284,6 +297,7 @@ fn needs_source_check(messages: &[ChatMessage]) -> bool {
     .chain(source_phrases.iter())
     .any(|pattern| content.contains(pattern))
         || bare_source
+        || asks_for_evidence
 }
 
 async fn health_handler() -> impl IntoResponse {
@@ -302,7 +316,7 @@ async fn chat_handler(
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
-    Json(payload): Json<ChatRequest>,
+    payload: Result<Json<ChatRequest>, JsonRejection>,
 ) -> (StatusCode, Json<ChatResponse>) {
     let ip = client_ip(&headers, &addr);
     if !state.rate_limiter.check(&ip) {
@@ -313,6 +327,23 @@ async fn chat_handler(
             }),
         );
     }
+
+    let payload = match payload {
+        Ok(Json(payload)) => payload,
+        Err(rejection) => {
+            // the documented statuses, with the documented json body
+            let code = match rejection.status() {
+                StatusCode::PAYLOAD_TOO_LARGE => StatusCode::PAYLOAD_TOO_LARGE,
+                _ => StatusCode::BAD_REQUEST,
+            };
+            return (
+                code,
+                Json(ChatResponse {
+                    reply: format!("invalid request: {}", rejection.body_text()),
+                }),
+            );
+        }
+    };
 
     if let Err(err) = validate(&payload) {
         return (
@@ -458,7 +489,11 @@ async fn main() {
         .route("/api/chat", axum::routing::post(chat_handler))
         .route("/api/chat/health", axum::routing::get(health_handler))
         .route("/api/events", axum::routing::post(event_handler))
-        .route("/api/contact", axum::routing::post(contact_handler))
+        .route(
+            "/api/contact",
+            axum::routing::post(contact_handler)
+                .layer(DefaultBodyLimit::max(MAX_CONTACT_BODY_BYTES)),
+        )
         .route(
             "/api/chat/openapi.json",
             axum::routing::get(openapi_handler),
@@ -537,10 +572,18 @@ mod tests {
     }
 
     #[test]
-    fn source_check_does_not_trigger_on_open_source_topic() {
-        let messages = vec![message("user", "is semyon into open source?")];
-
-        assert!(!needs_source_check(&messages));
+    fn source_check_does_not_trigger_on_ordinary_questions() {
+        for question in [
+            "is semyon into open source?",
+            "is the source for uisce public?",
+            "what did he improve at the school?",
+            "is he excited about swimming?",
+        ] {
+            assert!(
+                !needs_source_check(&[message("user", question)]),
+                "{question}"
+            );
+        }
     }
 
     #[tokio::test]

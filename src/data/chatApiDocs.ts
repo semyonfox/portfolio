@@ -72,6 +72,10 @@ export const chatApiDocs = {
       description: `${chatOperation.responses['400'].description}; the reply contains the validation hint.`,
     },
     {
+      status: '413',
+      description: `${chatOperation.responses['413'].description}. Send fewer or shorter messages.`,
+    },
+    {
       status: '429',
       description: chatOperation.responses['429'].description,
     },

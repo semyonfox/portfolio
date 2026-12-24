@@ -2,7 +2,7 @@
 title: 'Network Rush'
 description: 'Build routes, deliver packets and stop queues from overflowing in a network game.'
 tech: 'Unity WebGL, C#'
-source: 'https://github.com/semyonfox/network-rush'
+source: private
 embed: '/games/network-rush/'
 displayWidth: 960
 displayHeight: 600

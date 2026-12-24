@@ -12,6 +12,8 @@ use crate::{AppState, client_ip};
 const MAX_CONTACT_NAME_LEN: usize = 100;
 const MAX_CONTACT_EMAIL_LEN: usize = 254;
 const MAX_CONTACT_MESSAGE_LEN: usize = 5000;
+// a full length message of emoji is about 60 KB once form encoded
+pub const MAX_CONTACT_BODY_BYTES: usize = 64 * 1024;
 const CLOUDFLARE_EMAIL_API_URL: &str = "https://api.cloudflare.com/client/v4/accounts";
 
 pub struct ContactEmailConfig {
@@ -82,14 +84,17 @@ fn validate_contact(payload: ContactRequest) -> Result<ValidContact, &'static st
     let email = payload.email.trim();
     let message = payload.message.trim();
 
-    if name.is_empty() || name.len() > MAX_CONTACT_NAME_LEN || name.chars().any(char::is_control) {
+    if name.is_empty()
+        || name.chars().count() > MAX_CONTACT_NAME_LEN
+        || name.chars().any(char::is_control)
+    {
         return Err("invalid name");
     }
     if !valid_contact_email(email) {
         return Err("invalid email");
     }
     if message.is_empty()
-        || message.len() > MAX_CONTACT_MESSAGE_LEN
+        || message.chars().count() > MAX_CONTACT_MESSAGE_LEN
         || message
             .chars()
             .any(|c| c.is_control() && c != '\n' && c != '\r' && c != '\t')
@@ -179,6 +184,18 @@ pub async fn contact_handler(
         return contact_success();
     }
 
+    let contact = match validate_contact(payload) {
+        Ok(contact) => contact,
+        Err(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                "please check your name, email, and message. messages can be up to 5000 characters",
+            )
+                .into_response();
+        }
+    };
+
+    // after validation, so fixing a rejected message doesn't use up the hourly limit
     let ip = client_ip(&headers, &addr);
     if !state.contact_rate_limiter.check(&ip) {
         return (
@@ -188,16 +205,6 @@ pub async fn contact_handler(
             .into_response();
     }
 
-    let contact = match validate_contact(payload) {
-        Ok(contact) => contact,
-        Err(_) => {
-            return (
-                StatusCode::BAD_REQUEST,
-                "please check your name, email, and message",
-            )
-                .into_response();
-        }
-    };
     let Some(config) = &state.contact_email else {
         tracing::error!("contact email delivery is not configured");
         return (
