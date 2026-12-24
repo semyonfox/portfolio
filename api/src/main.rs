@@ -252,7 +252,9 @@ fn needs_source_check(messages: &[ChatMessage]) -> bool {
         "whats your source",
         "what is your source",
         "your source",
-        "source for",
+        "what's the source for",
+        "what is the source for",
+        "source for that",
         "source please",
         "source pls",
         "give me a source",
@@ -263,18 +265,29 @@ fn needs_source_check(messages: &[ChatMessage]) -> bool {
         trimmed,
         "source" | "source?" | "source:" | "sources" | "sources?"
     );
+    // whole words only, or "prove" matches improve and "cite" matches excited
+    let asks_for_evidence = content.split(|c: char| !c.is_alphanumeric()).any(|word| {
+        matches!(
+            word,
+            "quote"
+                | "quotes"
+                | "quoted"
+                | "cite"
+                | "cited"
+                | "citation"
+                | "citations"
+                | "evidence"
+                | "prove"
+                | "proven"
+        )
+    });
     [
-        "quote",
-        "cite",
-        "citation",
         "where does it say",
         "where did he say",
         "show me where",
         "exact line",
         "line in context",
         "in context",
-        "evidence",
-        "prove",
         "supporting line",
         "is that true",
         "i don't think so",
@@ -284,6 +297,7 @@ fn needs_source_check(messages: &[ChatMessage]) -> bool {
     .chain(source_phrases.iter())
     .any(|pattern| content.contains(pattern))
         || bare_source
+        || asks_for_evidence
 }
 
 async fn health_handler() -> impl IntoResponse {
@@ -537,10 +551,18 @@ mod tests {
     }
 
     #[test]
-    fn source_check_does_not_trigger_on_open_source_topic() {
-        let messages = vec![message("user", "is semyon into open source?")];
-
-        assert!(!needs_source_check(&messages));
+    fn source_check_does_not_trigger_on_ordinary_questions() {
+        for question in [
+            "is semyon into open source?",
+            "is the source for uisce public?",
+            "what did he improve at the school?",
+            "is he excited about swimming?",
+        ] {
+            assert!(
+                !needs_source_check(&[message("user", question)]),
+                "{question}"
+            );
+        }
     }
 
     #[tokio::test]
