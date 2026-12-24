@@ -15,7 +15,7 @@ use std::{
 };
 use tower_http::cors::CorsLayer;
 
-use contact::{ContactEmailConfig, contact_handler};
+use contact::{ContactEmailConfig, MAX_CONTACT_BODY_BYTES, contact_handler};
 
 const MAX_MESSAGES: usize = 40;
 const MAX_CONTENT_LEN: usize = 4000;
@@ -472,7 +472,11 @@ async fn main() {
         .route("/api/chat", axum::routing::post(chat_handler))
         .route("/api/chat/health", axum::routing::get(health_handler))
         .route("/api/events", axum::routing::post(event_handler))
-        .route("/api/contact", axum::routing::post(contact_handler))
+        .route(
+            "/api/contact",
+            axum::routing::post(contact_handler)
+                .layer(DefaultBodyLimit::max(MAX_CONTACT_BODY_BYTES)),
+        )
         .route(
             "/api/chat/openapi.json",
             axum::routing::get(openapi_handler),

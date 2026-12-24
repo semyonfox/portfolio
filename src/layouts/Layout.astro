@@ -404,7 +404,7 @@ const fieldClass =
               controller.signal.aborted
                 ? 'Sending took too long. Please try again or email hello@semyon.ie.'
                 : error instanceof Error && error.message === 'check'
-                  ? 'Please check your name, email, and message.'
+                  ? 'Please check your name, email, and message. Messages can be up to 5000 characters.'
                   : error instanceof Error && error.message === 'limit'
                     ? 'Too many messages. Please try again later.'
                     : 'Message could not be sent. Email hello@semyon.ie instead.';
