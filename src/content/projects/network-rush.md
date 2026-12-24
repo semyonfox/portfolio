@@ -5,7 +5,7 @@ tags: ['C#', 'Unity', 'WebGL', 'Game Design']
 category: 'personal'
 image: '../../assets/projects/network-rush.png'
 demo: '/games#network-rush'
-source: 'https://github.com/semyonfox/network-rush'
+source: private
 order: 15
 ---
 
