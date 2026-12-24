@@ -2,7 +2,7 @@ mod contact;
 
 use axum::{
     Json, Router,
-    extract::{ConnectInfo, DefaultBodyLimit, State},
+    extract::{ConnectInfo, DefaultBodyLimit, State, rejection::JsonRejection},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
 };
@@ -208,7 +208,7 @@ fn validate(req: &ChatRequest) -> Result<(), &'static str> {
         if m.content.trim().is_empty() {
             return Err("message content must not be empty");
         }
-        if m.content.len() > MAX_CONTENT_LEN {
+        if m.content.chars().count() > MAX_CONTENT_LEN {
             return Err("message content too long");
         }
         if m.role != "user" && m.role != "assistant" && m.role != "system" {
@@ -316,7 +316,7 @@ async fn chat_handler(
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
-    Json(payload): Json<ChatRequest>,
+    payload: Result<Json<ChatRequest>, JsonRejection>,
 ) -> (StatusCode, Json<ChatResponse>) {
     let ip = client_ip(&headers, &addr);
     if !state.rate_limiter.check(&ip) {
@@ -327,6 +327,23 @@ async fn chat_handler(
             }),
         );
     }
+
+    let payload = match payload {
+        Ok(Json(payload)) => payload,
+        Err(rejection) => {
+            // the documented statuses, with the documented json body
+            let code = match rejection.status() {
+                StatusCode::PAYLOAD_TOO_LARGE => StatusCode::PAYLOAD_TOO_LARGE,
+                _ => StatusCode::BAD_REQUEST,
+            };
+            return (
+                code,
+                Json(ChatResponse {
+                    reply: format!("invalid request: {}", rejection.body_text()),
+                }),
+            );
+        }
+    };
 
     if let Err(err) = validate(&payload) {
         return (
