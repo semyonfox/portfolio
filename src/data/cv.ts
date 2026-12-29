@@ -257,11 +257,11 @@ export const cv = {
         { name: 'Docker' },
       ],
       description:
-        'Built in a three-person team. OghmaNotes brings Canvas course material, notes, cited AI chat, quizzes and spaced repetition into one study workspace. Its import workers extract PDFs, create embeddings and report progress, with retries and cancellation. Qdrant handles retrieval while PostgreSQL stores content and ownership. The team moved it from AWS to self-hosted Docker.',
-      links: [{ url: 'https://oghmanotes.ie', label: 'Live at' }],
+        'Built in a three-person team, with the original RAG pipeline written by Samuel Regan. OghmaNotes brings Canvas course material, notes, cited AI chat, quizzes and spaced repetition into one study workspace. Its import workers extract PDFs, create embeddings and report progress, with retries and cancellation. Qdrant handles retrieval while PostgreSQL stores content and ownership. The team moved it from AWS to self-hosted Docker.',
+      links: [{ url: 'https://oghmanotes.ie', label: 'Closed beta at' }],
     },
     {
-      name: 'Uisce',
+      name: 'BlackFox',
       status: 'Deployed',
       stack: [
         { name: 'React' },
@@ -301,7 +301,7 @@ export const cv = {
         { name: 'Docker' },
       ],
       description:
-        'Built a Python collector that polls the Irish Rail API every three seconds and stores train positions and station data in TimescaleDB. A Rust API feeds a live map and delay dashboard.',
+        'Built a Python collector that polls the Irish Rail API every five seconds and stores train positions and station data in TimescaleDB. A Rust API feeds a live map and delay dashboard.',
       links: [{ url: 'https://traein.semyon.ie', label: 'Live at' }],
     },
   ] satisfies readonly CVProject[],
