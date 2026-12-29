@@ -279,6 +279,28 @@ body:has(.home) > footer {
   flex-shrink: 0;
 }
 
+.writing {
+  padding-bottom: clamp(2rem, 4.5vw, 3.5rem);
+}
+
+.home .about {
+  display: grid;
+  grid-template-columns: 17.5rem 1fr;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.about img {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+
+.about p {
+  margin-top: 1rem;
+  max-width: 60ch;
+}
+
 @media (hover: hover) {
   .home a:hover {
     color: var(--accent);
@@ -356,6 +378,14 @@ body:has(.home) > footer {
     grid-template-columns: 5rem 1fr;
     column-gap: 1rem;
     align-items: start;
+  }
+
+  .home .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about img {
+    max-width: 15rem;
   }
 
   .writing li {

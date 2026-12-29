@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { markdownResponse } from '../lib/markdown';
-import { getHome } from '../lib/home';
+import { about, getHome } from '../lib/home';
 import { longDate } from '../lib/content';
 
 export const GET: APIRoute = async () => {
@@ -29,6 +29,10 @@ ${work.map(({ title, description, links }) => `- **${title}**. ${description} ${
 ${writing.map(({ id, data }) => `- [${data.title}](/blog/${id}), ${longDate(data.date)}`).join('\n')}
 
 [All posts](/blog)
+
+## About me
+
+${about.join('\n\n')}
 
 ## Elsewhere
 

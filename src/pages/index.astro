@@ -1,9 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import SplitComparison from '../components/SplitComparison';
-import { getHome } from '../lib/home';
+import { about, getHome } from '../lib/home';
 import { longDate } from '../lib/content';
 import blackrock from '../assets/home/blackrock.svg';
+import profilePic from '../assets/profilepic.webp';
 import '../styles/home.css';
 
 const { split, work, writing } = await getHome();
@@ -89,5 +91,13 @@ const { split, work, writing } = await getHome();
         <a href="/blog">All posts</a>
       </section>
     )}
+
+    <section class="about" aria-labelledby="about-title">
+      <Image src={profilePic} alt="Semyon Fox" width={560} height={560} />
+      <div>
+        <h2 id="about-title">About me</h2>
+        {about.map((text) => <p>{text}</p>)}
+      </div>
+    </section>
   </div>
 </Layout>

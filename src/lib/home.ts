@@ -1,5 +1,12 @@
 import { getGames, getPosts, getProjects } from './content';
 
+export const about = [
+  'Most of my projects come from something I actually needed: tracking swimming work, automating admin, running my own services, or learning how a system behaves when it is not just a tutorial.',
+  'The homelab started with an old Dell XPS that was no longer useful as a laptop. It turned into a place for Docker, Jenkins, nginx, Cloudflare tunnels, storage, backups and dashboards.',
+  'Swimming is the other big part of my week. I train, race, track progress, and keep trying to make the 100m clock less annoying.',
+  'CompSoc has been a good pressure test outside normal coursework. I have worked on events, CTF logistics, sponsorships, finance and communications.',
+];
+
 export async function getHome() {
   const projects = await getProjects();
   const games = await getGames();
