@@ -32,6 +32,11 @@
     scroll-padding-top: 5.5rem;
   }
 
+  /* header controls sit inside that padding, so chromium would scroll the page when they take focus */
+  html:has(body > header :focus) {
+    scroll-padding-top: 0;
+  }
+
   body {
     @apply bg-bg text-heading font-sans antialiased;
     font-synthesis: none;

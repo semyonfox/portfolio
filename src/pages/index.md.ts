@@ -1,61 +1,48 @@
 import type { APIRoute } from 'astro';
 import { markdownResponse } from '../lib/markdown';
-import { getGames, getPosts, getProjects, longDate } from '../lib/content';
-import { sourceLine } from '../lib/source';
+import { about, getHome } from '../lib/home';
+import { longDate } from '../lib/content';
 
 export const GET: APIRoute = async () => {
-  const projects = await getProjects();
-  const posts = await getPosts();
-  const games = await getGames();
-  const featured = projects.find((p) => p.data.featured) || projects[0];
+  const { split, work, writing } = await getHome();
 
   const md = `# Semyon Fox
 
-Developer, swimmer, builder. Computer Science & IT student at the University of Galway. Treasurer of CompSoc (450+ members); previously Auditor and PR Officer. Organised CTF 2026 with 110+ participants and four corporate sponsors.
+I study Computer Science & IT at the University of Galway. I also swim, which is how I ended up writing a C program to work out where I lost time in a race.
+${
+  split
+    ? `
+## ${split.title}
 
-Builds tools for studying and swimming, plus chess experiments and games. Runs much of the work on his own Linux infrastructure and trains for a sub-minute 100m freestyle.
+[Compare two example swims](/#splits) or [view the C code](${split.source}). Both take 60 seconds over 100 m. Swim A takes 29 seconds out and 31 back. Swim B takes 30 seconds each way.
+`
+    : ''
+}
+## Projects
 
-## Tech
+${work.map(({ title, description, links }) => `- **${title}**. ${description} ${links.map(({ label, href }) => `[${label}](${href})`).join(' · ')}`).join('\n')}
 
-JavaScript, TypeScript, React, Next.js, Node.js/Express, Java, Python, Rust, C, SQL, PostgreSQL, MySQL, TimescaleDB, Redis, Docker, Jenkins CI/CD, Linux, nginx, Cloudflare Workers, Tunnels, Zero Trust, AWS, Tailwind, Astro.
+[All projects](/projects) · [Games](/games)
 
-## Featured project
+## From the blog
 
-**${featured.data.title}**: ${featured.data.description}
+${writing.map(({ id, data }) => `- [${data.title}](/blog/${id}), ${longDate(data.date)}`).join('\n')}
 
-Stack: ${featured.data.tags.join(', ')}${featured.data.source ? `\n${sourceLine(featured.data.source)}` : ''}${featured.data.live ? `\nLive: ${featured.data.live}` : ''}
+[All posts](/blog)
 
-## What I've been up to
+## About me
 
-- [Between Moves](/projects/between-moves): import completed chess games, review Stockfish analysis and practise mistakes.
-- [Fly Chess](/projects/fly-chess): a chess-learning experiment using public fruit-fly connectome wiring.
-- [After Midnight](/projects/after-midnight): a playable Unity house game with four tidy-up stages.
-- [Network Rush](/games#network-rush): a browser-playable routing game.
+${about.join('\n\n')}
 
-## Recent
+## Elsewhere
 
-- Latest blog: [${posts[0].data.title}](/blog/${posts[0].id}), ${longDate(posts[0].data.date)}
-- Latest game: ${games[0].data.title} (${games[0].data.tech})
-
-## Pages
-
-- [/projects](https://semyon.ie/projects): ${projects.length} projects
-- [/blog](https://semyon.ie/blog): ${posts.length} posts
-- [/games](https://semyon.ie/games): ${games.length} games
-- [/cv](https://semyon.ie/cv): full CV (PDF at /cv.pdf)
-- [/docs/chat-api](https://semyon.ie/docs/chat-api): POST /api/chat (site assistant endpoint)
+[GitHub](https://github.com/semyonfox) · [CV](/cv) · [Contact](/#contact)
 
 ## For agents
 
-This site supports content negotiation: send \`Accept: text/markdown\` to any page URL to get a markdown variant (also reachable via the explicit \`.md\` suffix).
+Send \`Accept: text/markdown\` to any page URL or append \`.md\` to read its Markdown version.
 
-Discovery: \`Link: </.well-known/api-catalog>; rel="api-catalog"\` on every response. The catalog (RFC 9727) advertises the chat API's OpenAPI spec, docs, and health endpoint.
-
-## Contact
-
-- Email: hello@semyon.ie
-- LinkedIn: https://www.linkedin.com/in/semyon-fox-968685249/
-- GitHub: https://github.com/semyonfox
+The [API catalogue](/.well-known/api-catalog) advertises the [chat API](/docs/chat-api), its OpenAPI spec and health endpoint.
 `;
 
   return markdownResponse(md);

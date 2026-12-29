@@ -1,296 +1,103 @@
 ---
-import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import { getGames, getPosts, getProjects } from '../lib/content';
+import Layout from '../layouts/Layout.astro';
+import SplitComparison from '../components/SplitComparison';
+import { about, getHome } from '../lib/home';
+import { longDate } from '../lib/content';
+import blackrock from '../assets/home/blackrock.svg';
 import profilePic from '../assets/profilepic.webp';
+import '../styles/home.css';
 
-const projects = await getProjects();
-const posts = await getPosts();
-const games = await getGames();
-
-const featured = projects.find((p) => p.data.featured) || projects[0];
-const betweenMoves = projects.find((project) => project.id === 'between-moves');
-const flyChess = projects.find((project) => project.id === 'fly-chess');
-const afterMidnight = projects.find((project) => project.id === 'after-midnight');
-const latestPost = posts[0];
-const latestGame = games[0];
-
-const linkedinPosts = [
-  {
-    date: 'June 2026',
-    impressions: '479',
-    title: 'WebExpo Prague: AI, UX, and Product Lessons',
-    excerpt: 'I joined the University of Limerick Computer Society trip to Prague for WebExpo and came back with new ideas, new friends, and a stronger desire to see the world.',
-  },
-  {
-    date: 'Feb 2026',
-    impressions: '236',
-    title: 'CompSoc CTF 2026',
-    excerpt: 'Incredibly proud of what we achieved. As Auditor, it was rewarding to see months of planning come together for our biggest event yet, with students travelling from across Ireland to compete.',
-  },
-  {
-    date: 'Oct 2025',
-    impressions: '579',
-    title: 'Migrated from Google Photos to Immich',
-    excerpt: 'I ran out of storage on Google and didn\'t want to pay for more. More importantly, I realized I didn\'t want Google controlling all my family memories. Immich is fast, reliable, and surprisingly close to Google Photos.',
-  },
-  {
-    date: 'Aug 2025',
-    impressions: '1,339',
-    title: 'From Broken Laptop to Full Homelab',
-    excerpt: 'One year ago, my Dell XPS 15\'s hinge crushed the screen. What was once a great laptop was now half-useless. While researching what to do, I came across a video: "Turn it into a server." So I did.',
-  },
-];
+const { split, work, writing } = await getHome();
 ---
 
-<Layout title="Semyon Fox | Developer, Swimmer, Builder">
-  <section class="pt-20 pb-16 md:pt-28 md:pb-20">
-    <p class="type-kicker mb-4">CS &middot; University of Galway</p>
-    <h1 class="type-hero mb-6">
-      Dev<span class="text-fox">.</span><br />
-      <span class="text-muted">Swim</span><span class="text-fox">.</span><br />
-      <span class="text-dim">Build</span><span class="text-fox">.</span>
-    </h1>
-    <div class="max-w-md">
-      <p class="type-body mb-8">
-        I build things with code and break things with curiosity. Lately, that
-        means tools for studying and swimming, <span class="hero-mark">games</span>,
-        and the Linux systems that keep them running.
-      </p>
-      <div class="flex gap-3">
-        <a
-          href="/projects"
-          class="bg-fox text-bg font-semibold text-sm px-5 py-2.5 rounded-lg hover:brightness-110 transition-all"
-        >
-          view projects
-        </a>
-        <a
-          href="/blog"
-          class="border border-border text-muted font-medium text-sm px-5 py-2.5 rounded-lg hover:text-heading hover:border-muted transition-colors"
-        >
-          read blog
-        </a>
+<Layout
+  title="Semyon Fox | Developer and swimmer in Galway"
+  description="I study Computer Science & IT at the University of Galway. Try a swim split comparison, explore my code and read about running a server at home."
+>
+  <div class="home">
+    <section class="intro" aria-labelledby="name">
+      <div>
+        <h1 id="name">Semyon Fox</h1>
+        <p>
+          I study Computer Science &amp; IT at the University of Galway.
+          I also swim, which is how I ended up writing a C program to
+          work out where I lost time in a race.
+        </p>
+        <div class="home-links">
+          {split && <a class="try" href="#splits">Compare two swims <span aria-hidden="true">↓</span></a>}
+          <a href="/projects">All projects</a>
+        </div>
       </div>
-    </div>
-  </section>
+      <img
+        src={blackrock.src}
+        alt="A fox in swimming goggles looking out at Blackrock diving tower in Salthill."
+        width="640"
+        height="442"
+        fetchpriority="high"
+      />
+    </section>
 
-  <section class="pb-16">
-    <h2 class="type-kicker mb-6">what i've been up to</h2>
+    {split && (
+      <section id="splits" class="feature" aria-labelledby="splits-title" tabindex="-1">
+        <div>
+          <h2 id="splits-title">{split.title}</h2>
+          <p>
+            Both example swims take exactly a minute. Change the halfway
+            time for swim B to see what it takes to draw level at 100 m.
+          </p>
+          <a href={split.source}>View the C code <span aria-hidden="true">↗</span></a>
+        </div>
+        <SplitComparison client:load />
+        <noscript><style is:inline>.home .split-control { display: none; }</style></noscript>
+      </section>
+    )}
 
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-      {
-        featured && (
-          <a
-            href={`/projects/${featured.id}`}
-            class="md:col-span-3 md:row-span-2 bg-surface border border-heading/[0.06] rounded-bento p-6 flex flex-col justify-between hover:border-heading/10 transition-colors group"
-          >
-            <div>
-              <p class="type-micro text-fox font-semibold uppercase mb-3">
-                featured project
-              </p>
-              <h3 class="type-card-title mb-2 group-hover:text-fox/90 transition-colors">
-                {featured.data.title}
-              </h3>
-              <p class="type-body">{featured.data.description}</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5 mt-4">
-              {featured.data.tags.slice(0, 4).map((tag) => (
-                <span class="bg-border px-2 py-0.5 rounded text-[11px] text-muted">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </a>
-        )
-      }
-
-      {
-        latestGame && (
-          <a
-            href={`/games#${latestGame.id}`}
-            class="md:col-span-2 bg-surface border border-heading/[0.06] rounded-bento overflow-hidden hover:border-heading/10 transition-colors group"
-          >
-            {latestGame.data.thumbnail ? (
-              <img
-                src={latestGame.data.thumbnail}
-                alt=""
-                width="960"
-                height="540"
-                class="w-full h-28 object-cover border-b border-border"
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <div class="bg-border h-28 flex items-center justify-center">
-                <span class="text-lg font-black text-dim/40">PLAY</span>
+    {work.length > 0 && (
+      <section class="more" aria-labelledby="more-title">
+        <h2 id="more-title">More projects</h2>
+        <ul>
+          {work.map(({ id, title, description, links }) => (
+            <li>
+              <img src={`/images/home/${id}.svg`} alt="" loading="lazy" width="144" height="96" />
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
               </div>
-            )}
-            <div class="p-4">
-              <p class="type-micro uppercase mb-1">game</p>
-              <h3 class="type-small-title group-hover:text-fox/90 transition-colors">
-                {latestGame.data.title}
-              </h3>
-              <p class="text-dim text-xs mt-1">{latestGame.data.tech}</p>
-            </div>
-          </a>
-        )
-      }
+              <div class="home-links">
+                {links.map(({ label, href }) => (
+                  <a href={href} aria-label={`${label} for ${title}`}>
+                    {label}{href.startsWith('https://') && <span aria-hidden="true"> ↗</span>}
+                  </a>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
-      {
-        latestPost && (
-          <a
-            href={`/blog/${latestPost.id}`}
-            class="md:col-span-2 bg-surface border border-heading/[0.06] rounded-bento p-4 hover:border-heading/10 transition-colors group"
-          >
-            <p class="type-micro uppercase mb-1.5">blog</p>
-            <h3 class="type-small-title group-hover:text-fox/90 transition-colors">
-              {latestPost.data.title}
-            </h3>
-            <p class="text-dim text-xs mt-1">
-              {new Date(latestPost.data.date).toLocaleDateString('en-IE', {
-                month: 'short',
-                year: 'numeric',
-              })}
-            </p>
-          </a>
-        )
-      }
+    {writing.length > 0 && (
+      <section class="writing" aria-labelledby="writing-title">
+        <h2 id="writing-title">From the blog</h2>
+        <ul>
+          {writing.map(({ id, data }) => (
+            <li>
+              <a href={`/blog/${id}`}>{data.title}</a>
+              <time datetime={data.date}>{longDate(data.date)}</time>
+            </li>
+          ))}
+        </ul>
+        <a href="/blog">All posts</a>
+      </section>
+    )}
 
-      {
-        [
-          { label: 'project', project: betweenMoves },
-          { label: 'experiment', project: flyChess },
-        ].map(
-          ({ label, project }) =>
-            project && (
-              <a
-                href={`/projects/${project.id}`}
-                class="md:col-span-2 bg-surface border border-heading/[0.06] rounded-bento p-4 hover:border-heading/10 transition-colors group"
-              >
-                <p class="type-micro uppercase mb-1.5">{label}</p>
-                <h3 class="type-small-title group-hover:text-fox/90 transition-colors">
-                  {project.data.title}
-                </h3>
-                <p class="text-muted text-xs mt-1 line-clamp-2">
-                  {project.data.description}
-                </p>
-              </a>
-            ),
-        )
-      }
-
-      {
-        afterMidnight && (
-          <a
-            href={`/projects/${afterMidnight.id}`}
-            class="md:col-span-1 bg-surface border border-heading/[0.06] rounded-bento p-4 flex flex-col items-center justify-center text-center hover:border-heading/10 transition-colors group"
-          >
-            <span class="type-micro uppercase mb-1.5">Unity game</span>
-            <h3 class="type-small-title group-hover:text-fox/90 transition-colors">
-              {afterMidnight.data.title}
-            </h3>
-          </a>
-        )
-      }
-    </div>
-  </section>
-
-  <section class="pb-16">
-    <div class="flex items-center gap-3 mb-6">
-      <svg class="w-4 h-4 text-dim" fill="currentColor" viewBox="0 0 24 24"
-        ><path
-          d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-        ></path></svg
-      >
-      <h2 class="type-kicker">on linkedin</h2>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-      {
-        linkedinPosts.map((post) => (
-          <a
-            href="https://www.linkedin.com/in/semyon-fox-968685249/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-surface border border-heading/[0.06] rounded-bento p-5 hover:border-heading/10 transition-colors group"
-          >
-            <p class="text-dim text-xs mb-2">
-              {post.date} &middot; {post.impressions} impressions
-            </p>
-            <h3 class="type-small-title font-bold group-hover:text-fox/90 transition-colors mb-2">
-              {post.title}
-            </h3>
-            <p class="text-muted text-xs leading-relaxed line-clamp-3">
-              {post.excerpt}
-            </p>
-          </a>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="pb-16">
-    <h2 class="type-section-title mb-6">About me</h2>
-    <div class="grid md:grid-cols-[3fr_1fr] gap-8 items-start">
-      <div class="space-y-4 type-body max-w-[70ch]">
-        <p>
-          I am Semyon, a Computer Science student in Galway. Most of my projects
-          come from something I actually needed: tracking swimming work,
-          automating admin, running my own services, or learning how a system
-          behaves when it is not just a tutorial.
-        </p>
-        <p>
-          The homelab started with an old Dell XPS that was no longer useful as
-          a laptop. It turned into a place for Docker, Jenkins, nginx,
-          Cloudflare tunnels, storage, backups, dashboards, and the sort of
-          mistakes that actually teach you something.
-        </p>
-        <p>
-          Swimming is the other big part of my week. I train, race, track
-          progress, and keep trying to make the 100m clock less annoying.
-        </p>
-        <p>
-          CompSoc has been a good pressure test outside normal coursework. I
-          have worked on events, CTF logistics, sponsorships, finance,
-          communications, and the bits of software that have to survive real
-          users.
-        </p>
-        <p>
-          My newer experiments are less alike: a chess review app, a chess
-          network wired from public fruit-fly connectome data, a Unity house game
-          and a Blender film. I like finding where a model, an algorithm or a render
-          actually breaks, then working out why.
-        </p>
-        <p>
-          Away from code, I edit video, make things in the workshop, and watch a
-          lot of people who explain hard topics well. This site is where the
-          useful parts of all that end up.
-        </p>
+    <section class="about" aria-labelledby="about-title">
+      <Image src={profilePic} alt="Semyon Fox" width={560} height={560} />
+      <div>
+        <h2 id="about-title">About me</h2>
+        {about.map((text) => <p>{text}</p>)}
       </div>
-      <div class="hidden md:block">
-        <Image
-          src={profilePic}
-          alt="Semyon Fox"
-          class="rounded-2xl border border-border w-full aspect-square object-cover"
-          width={400}
-          height={400}
-          loading="lazy"
-        />
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </Layout>
-
-<style>
-  .hero-mark {
-    color: #d4d0ca;
-    font-weight: 600;
-    background: linear-gradient(
-      180deg,
-      transparent 64%,
-      rgba(249, 115, 22, 0.3) 64%
-    );
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-</style>
