@@ -4,6 +4,9 @@ description: "An Android browser on Firefox's engine, with uBlock Origin built i
 tags: ['Kotlin', 'Jetpack Compose', 'GeckoView', 'Android']
 category: 'personal'
 source: 'https://github.com/semyonfox/franken'
+downloads:
+  - label: 'Android APK, on the latest release page'
+    url: 'https://github.com/semyonfox/franken/releases/latest'
 order: 9
 ---
 
@@ -15,7 +18,12 @@ It is in active development and has mostly been tested on emulators, so expect r
 
 ## Install
 
-There is no download yet, so you build it yourself. You need JDK 17 or newer, the Android SDK with platform 37.2, and a phone on Android 8 or newer:
+You need Android 8 or newer on an ARM64 phone.
+
+1. Open the [latest release](https://github.com/semyonfox/franken/releases/latest) on your phone and download the APK.
+2. Open the file and let Android install it.
+
+To build it yourself, you need JDK 17 or newer and the Android SDK with platform 37.2:
 
 ```sh
 git clone https://github.com/semyonfox/franken.git
