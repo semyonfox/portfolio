@@ -434,6 +434,7 @@ const fieldClass =
       const menuOpen = (parts: { btn: HTMLElement }) =>
         parts.btn.getAttribute('aria-expanded') === 'true';
 
+      // runs before the router scrolls. closing the menu afterwards moves the page and can cancel the scroll
       document.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
@@ -445,7 +446,7 @@ const fieldClass =
         } else if (target.closest('#mobile-menu a') || !target.closest('header')) {
           closeMenu(parts);
         }
-      });
+      }, true);
       // the open menu covers most of a phone screen, so tabbing past it must close it
       document.addEventListener('focusin', (event) => {
         const parts = menuParts();
