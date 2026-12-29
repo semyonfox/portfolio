@@ -1,6 +1,6 @@
 export const selectedProjectIds = [
   'oghma-notes',
-  'swim-monitor',
+  'blackfox',
   'between-moves',
   'fly-chess',
   'after-midnight',

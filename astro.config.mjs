@@ -6,9 +6,10 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://semyon.ie',
-  // both projects were renamed
+  // these projects were renamed
   redirects: {
     '/projects/tokentelemetry': '/projects/dagda',
+    '/projects/swim-monitor': '/projects/blackfox',
     '/projects/foghlaim': '/projects/gaelbeo',
   },
   integrations: [preact(), sitemap()],

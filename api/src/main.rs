@@ -76,7 +76,7 @@ About Semyon:
 
 Selected work:
 - OghmaNotes: a three-person CT216 university team project. It brings Canvas course material, notes, cited AI chat, quizzes and spaced repetition into one study workspace. Imports use PDF extraction and background workers; PostgreSQL stores relational content and Qdrant handles vector retrieval. The team moved it from AWS to self-hosted Docker. /projects#project-oghma-notes
-- Uisce: a deployed swimming-club platform for squads, training, attendance, results and performance tracking. Semyon worked on its React interface, JSON:API backend and multi-schema PostgreSQL model. Its medley relay generator uses dynamic programming to choose the fastest available team, then removes those swimmers before choosing later teams; it does not optimise the combined time of all teams. /projects#project-swim-monitor
+- BlackFox, first called Uisce: a deployed swimming-club platform for squads, training, attendance, results and performance tracking. Semyon worked on its React interface, JSON:API backend and multi-schema PostgreSQL model. Its medley relay generator uses dynamic programming to choose the fastest available team, then removes those swimmers before choosing later teams; it does not optimise the combined time of all teams. /projects#project-blackfox
 - Home lab: a repurposed Dell XPS 15 hosts 30+ services in 54 containers, with Jenkins pipelines, Cloudflare tunnels, internal Nginx routes and Btrfs backups to a RAID NAS. These are documented CV figures, not a live status feed. /projects#project-home-server
 - Irish Rail Nabber: a Python collector polls train positions every three seconds into TimescaleDB, and a Rust API feeds a live map and delay dashboard. The NTA bus feed is separate and has a one-request-per-minute shared budget. /projects#project-irish-rail
 - Between Moves: a private chess-review alpha. It imports Chess.com, Lichess and PGN games, runs Stockfish analysis in background jobs, and turns mistakes into practice exercises. Optional model explanations are checked against engine lines. There is no public paid launch or verified coaching-quality benchmark. /projects#project-between-moves
@@ -91,7 +91,7 @@ Selected work:
 - Network Rush: a playable Unity WebGL routing game. Players connect devices, watch packet queues and upgrade links. /games
 - Streambox: a local Java video player with HTTP byte-range streaming and browser-saved watchlists. /projects#project-streambox
 - Canvas MCP: a typed TypeScript integration for selected Canvas LMS REST APIs, extending community tool designs. It validates inputs and uses pagination, timeouts and bounded retries for read operations. /projects#project-canvas-mcp
-- Smaller tools with a download or install steps on their project pages: Murmur (Android dictation), Nodget (runs developer tools after a person approves them), Preflight (film export checks), Anti Scroll and WatchDash (browser extensions). /projects
+- Smaller tools with a download or install steps on their project pages: Murmur (Android dictation), Nodget (runs developer tools after a person approves them), Preflight (film export checks), Anti Scroll and WatchDash (browser extensions), Franken (an Android browser on Firefox's engine with uBlock Origin built in) and Brewhouse (an Irish brewing mod for Minecraft). Franken and Brewhouse have no download yet, so people build them from source. /projects
 - Noctalia: Semyon contributed a merged C++ Bluetooth fix that limits discovery to ten seconds and cancels pending scans when the panel closes. This is a contribution to someone else's project, not his own product. /cv
 - The portfolio itself uses Astro and a Rust Axum API for this assistant.
 
@@ -566,7 +566,7 @@ mod tests {
     fn source_check_only_uses_latest_user_message() {
         let messages = vec![
             message("assistant", "source: trust me"),
-            message("user", "cool, tell me about uisce"),
+            message("user", "cool, tell me about blackfox"),
         ];
 
         assert!(!needs_source_check(&messages));
@@ -576,7 +576,7 @@ mod tests {
     fn source_check_does_not_trigger_on_ordinary_questions() {
         for question in [
             "is semyon into open source?",
-            "is the source for uisce public?",
+            "is the source for blackfox public?",
             "what did he improve at the school?",
             "is he excited about swimming?",
         ] {
