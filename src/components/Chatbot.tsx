@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'preact/hooks';
 import { track, trackError } from '../lib/track';
 import { chatRequest, type Message } from '../lib/chat-request';
+import { swipeToClose } from '../lib/swipe-to-close';
 
 const CHAT_API = import.meta.env.PUBLIC_CHAT_API_URL || '/api/chat';
 const FOXBOT_SRC = '/foxbot.webp';
@@ -51,6 +52,7 @@ export default function Chatbot() {
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -81,6 +83,11 @@ export default function Chatbot() {
     returnFocus.current = true;
     setOpen(false);
   }
+
+  useEffect(() => {
+    if (!dialogRef.current) return;
+    return swipeToClose(dialogRef.current, '[data-sheet-bar]', closeChat);
+  }, [open]);
 
   async function send() {
     const text = input.trim();
@@ -187,13 +194,21 @@ export default function Chatbot() {
   return (
     <div
       id="chat-dialog"
+      ref={dialogRef}
       role="dialog"
       aria-modal="false"
       aria-labelledby="chat-title"
       onKeyDown={(event) => event.key === 'Escape' && closeChat()}
       class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[340px] max-h-[min(520px,calc(100dvh-2rem))] bg-surface border border-heading/10 rounded-xl shadow-2xl flex flex-col overflow-y-auto"
     >
-      <div class="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border">
+      <div
+        data-sheet-bar
+        class="relative shrink-0 flex items-center justify-between px-4 py-3 border-b border-border max-sm:touch-none"
+      >
+        <span
+          aria-hidden="true"
+          class="absolute top-1.5 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-heading/30 sm:hidden"
+        />
         <div class="flex items-center gap-2">
           <img
             src={FOXBOT_SRC}
