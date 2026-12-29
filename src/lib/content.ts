@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { selectedProjectIds } from '../data/project-display';
 
 export const getPosts = async () =>
@@ -40,6 +40,10 @@ export async function getProjectGroups() {
     academic: remaining.filter(({ data }) => data.category === 'academic'),
   };
 }
+
+// projects without a file to download explain how to install them in the body
+export const hasInstallSteps = ({ body }: CollectionEntry<'projects'>) =>
+  /^## Install$/m.test(body ?? '');
 
 export const longDate = (date: string) =>
   new Date(date).toLocaleDateString('en-IE', {

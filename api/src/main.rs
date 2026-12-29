@@ -84,13 +84,14 @@ Selected work:
 - After Midnight: a Unity house game with four tidy-up stages, object carrying, saved progress and a garden. Blender-baked room lighting combines with runtime interaction, cloth, plant motion and reflections. Version 0.7.4 is playable in the browser at /games#after-midnight and also runs as a native Linux prototype, which has had more testing. /projects#project-after-midnight
 - The Mars Frontier: a Star Trek fan-scene film pipeline with paired Unity and Blender renders from recorded poses, plus a later Blender cut. The separate MarsPhysics scene is force-driven; the cinematic movement is authored. Ship models are credited third-party assets. The full film is not on the public site while inherited texture provenance is unresolved. /projects#project-mars-frontier
 - Branchroom: an independent Gitea fork adding isolated restricted Git stores, explicit user grants, revocable clone locators and Git HTTP access checks. The private deployment has synthetic access tests. It is a fork, not an original Git hosting platform. /projects#project-branchroom
-- TokenTelemetry: a community-derived usage tool extended with a Go CLI for local Claude Code, Codex, Gemini, OpenCode, Hermes and Pi records. Reported dollar amounts are historical API list value, not invoices. /projects#project-tokentelemetry
+- Dagda, first called TokenTelemetry: a community-derived usage tool extended with a Go CLI for local Claude Code, Codex, Gemini, OpenCode, Hermes and Pi records. Reported dollar amounts are historical API list value, not invoices. /projects#project-dagda
 - Seol: a Go service and CLI that share HTML reports and static sites through temporary links, with expiry and bounded ZIP extraction. /projects#project-seol
 - Fox Focus: a personal task and calendar app with Google Tasks updates, local planning and reminders. Microsoft integrations are not configured for write access. /projects#project-fox-focus
-- Foghlaim: an Irish-learning development preview with lessons, server-side grading, vocabulary review and a licensed imported dictionary. /projects#project-foghlaim
+- Gaelbeo, first called Foghlaim: an Irish-learning early preview with lessons, server-side grading, vocabulary review and a licensed imported dictionary. /projects#project-gaelbeo
 - Network Rush: a playable Unity WebGL routing game. Players connect devices, watch packet queues and upgrade links. /games
 - Streambox: a local Java video player with HTTP byte-range streaming and browser-saved watchlists. /projects#project-streambox
 - Canvas MCP: a typed TypeScript integration for selected Canvas LMS REST APIs, extending community tool designs. It validates inputs and uses pagination, timeouts and bounded retries for read operations. /projects#project-canvas-mcp
+- Smaller tools with a download or install steps on their project pages: Murmur (Android dictation), Nodget (runs developer tools after a person approves them), Preflight (film export checks), Anti Scroll and WatchDash (browser extensions). /projects
 - Noctalia: Semyon contributed a merged C++ Bluetooth fix that limits discovery to ten seconds and cancels pending scans when the panel closes. This is a contribution to someone else's project, not his own product. /cv
 - The portfolio itself uses Astro and a Rust Axum API for this assistant.
 

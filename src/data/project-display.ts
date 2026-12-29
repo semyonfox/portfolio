@@ -8,5 +8,5 @@ export const selectedProjectIds = [
   'mars-frontier',
   'irish-rail',
   'branchroom',
-  'tokentelemetry',
+  'dagda',
 ] as const;

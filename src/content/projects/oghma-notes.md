@@ -18,8 +18,8 @@ featured: true
 live: 'https://oghmanotes.ie'
 source: 'https://github.com/semyonfox/oghma'
 downloads:
-  - label: 'Android alpha 0.1.4 APK'
-    url: 'https://github.com/semyonfox/oghma/releases/download/android-alpha-v0.1.4/oghmanotes-alpha.apk'
+  - label: 'Android alpha 0.1.10 APK'
+    url: 'https://github.com/semyonfox/oghma/releases/download/android-alpha-v0.1.10/oghmanotes-alpha.apk'
 order: 5
 ---
 
