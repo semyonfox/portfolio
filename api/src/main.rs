@@ -76,7 +76,7 @@ About Semyon:
 
 Selected work:
 - OghmaNotes: a three-person CT216 university team project. It brings Canvas course material, notes, cited AI chat, quizzes and spaced repetition into one study workspace. Imports use PDF extraction and background workers; PostgreSQL stores relational content and Qdrant handles vector retrieval. The team moved it from AWS to self-hosted Docker. /projects#project-oghma-notes
-- Uisce: a deployed swimming-club platform for squads, training, attendance, results and performance tracking. Semyon worked on its React interface, JSON:API backend and multi-schema PostgreSQL model. Its medley relay generator uses dynamic programming to choose the fastest available team, then removes those swimmers before choosing later teams; it does not optimise the combined time of all teams. /projects#project-swim-monitor
+- BlackFox, first called Uisce: a deployed swimming-club platform for squads, training, attendance, results and performance tracking. Semyon worked on its React interface, JSON:API backend and multi-schema PostgreSQL model. Its medley relay generator uses dynamic programming to choose the fastest available team, then removes those swimmers before choosing later teams; it does not optimise the combined time of all teams. /projects#project-blackfox
 - Home lab: a repurposed Dell XPS 15 hosts 30+ services in 54 containers, with Jenkins pipelines, Cloudflare tunnels, internal Nginx routes and Btrfs backups to a RAID NAS. These are documented CV figures, not a live status feed. /projects#project-home-server
 - Irish Rail Nabber: a Python collector polls train positions every three seconds into TimescaleDB, and a Rust API feeds a live map and delay dashboard. The NTA bus feed is separate and has a one-request-per-minute shared budget. /projects#project-irish-rail
 - Between Moves: a private chess-review alpha. It imports Chess.com, Lichess and PGN games, runs Stockfish analysis in background jobs, and turns mistakes into practice exercises. Optional model explanations are checked against engine lines. There is no public paid launch or verified coaching-quality benchmark. /projects#project-between-moves
@@ -84,13 +84,15 @@ Selected work:
 - After Midnight: a Unity house game with four tidy-up stages, object carrying, saved progress and a garden. Blender-baked room lighting combines with runtime interaction, cloth, plant motion and reflections. Version 0.7.4 is playable in the browser at /games#after-midnight and also runs as a native Linux prototype, which has had more testing. /projects#project-after-midnight
 - The Mars Frontier: a Star Trek fan-scene film pipeline with paired Unity and Blender renders from recorded poses, plus a later Blender cut. The separate MarsPhysics scene is force-driven; the cinematic movement is authored. Ship models are credited third-party assets. The full film is not on the public site while inherited texture provenance is unresolved. /projects#project-mars-frontier
 - Branchroom: an independent Gitea fork adding isolated restricted Git stores, explicit user grants, revocable clone locators and Git HTTP access checks. The private deployment has synthetic access tests. It is a fork, not an original Git hosting platform. /projects#project-branchroom
-- TokenTelemetry: a community-derived usage tool extended with a Go CLI for local Claude Code, Codex, Gemini, OpenCode, Hermes and Pi records. Reported dollar amounts are historical API list value, not invoices. /projects#project-tokentelemetry
+- Dagda, first called TokenTelemetry: a community-derived usage tool extended with a Go CLI for local Claude Code, Codex, Gemini, OpenCode, Hermes and Pi records. Reported dollar amounts are historical API list value, not invoices. /projects#project-dagda
 - Seol: a Go service and CLI that share HTML reports and static sites through temporary links, with expiry and bounded ZIP extraction. /projects#project-seol
 - Fox Focus: a personal task and calendar app with Google Tasks updates, local planning and reminders. Microsoft integrations are not configured for write access. /projects#project-fox-focus
-- Foghlaim: an Irish-learning development preview with lessons, server-side grading, vocabulary review and a licensed imported dictionary. /projects#project-foghlaim
+- Gaelbeo, first called Foghlaim: an Irish-learning early preview with lessons, server-side grading, vocabulary review and a licensed imported dictionary. /projects#project-gaelbeo
 - Network Rush: a playable Unity WebGL routing game. Players connect devices, watch packet queues and upgrade links. /games
 - Streambox: a local Java video player with HTTP byte-range streaming and browser-saved watchlists. /projects#project-streambox
 - Canvas MCP: a typed TypeScript integration for selected Canvas LMS REST APIs, extending community tool designs. It validates inputs and uses pagination, timeouts and bounded retries for read operations. /projects#project-canvas-mcp
+- Smaller tools with a download or install steps on their project pages: Murmur (Android dictation), Nodget (runs developer tools after a person approves them), Preflight (film export checks), Anti Scroll and WatchDash (browser extensions), Franken (an Android browser on Firefox's engine with uBlock Origin built in) and Brewhouse (an Irish brewing mod for Minecraft). Franken and Brewhouse have no download yet, so people build them from source. /projects
+- Stevedore: a job queue for the machines you own. Heavy commands such as builds wait until there is enough free memory and cores, and a job can run on another machine over SSH. It is not released, so there is nothing to download. /projects#project-stevedore
 - Noctalia: Semyon contributed a merged C++ Bluetooth fix that limits discovery to ten seconds and cancels pending scans when the panel closes. This is a contribution to someone else's project, not his own product. /cv
 - The portfolio itself uses Astro and a Rust Axum API for this assistant.
 
@@ -565,7 +567,7 @@ mod tests {
     fn source_check_only_uses_latest_user_message() {
         let messages = vec![
             message("assistant", "source: trust me"),
-            message("user", "cool, tell me about uisce"),
+            message("user", "cool, tell me about blackfox"),
         ];
 
         assert!(!needs_source_check(&messages));
@@ -575,7 +577,7 @@ mod tests {
     fn source_check_does_not_trigger_on_ordinary_questions() {
         for question in [
             "is semyon into open source?",
-            "is the source for uisce public?",
+            "is the source for blackfox public?",
             "what did he improve at the school?",
             "is he excited about swimming?",
         ] {

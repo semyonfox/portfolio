@@ -1,11 +1,13 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { hasInstallSteps } from '../lib/content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
 }
 
-const { id, data } = Astro.props.project;
+const { project } = Astro.props;
+const { id, data } = project;
 ---
 
 {data.demo && <a href={data.demo}>play &rarr;</a>}
@@ -17,8 +19,12 @@ const { id, data } = Astro.props.project;
   )
 }
 {
-  data.downloads.length > 0 && (
+  data.downloads.length > 0 ? (
     <a href={`/projects/${id}#project-downloads`}>downloads &darr;</a>
+  ) : (
+    hasInstallSteps(project) && (
+      <a href={`/projects/${id}#install`}>install &darr;</a>
+    )
   )
 }
 {

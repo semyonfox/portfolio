@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { markdownResponse } from '../lib/markdown';
 import type { CollectionEntry } from 'astro:content';
-import { getProjectGroups } from '../lib/content';
+import { getProjectGroups, hasInstallSteps } from '../lib/content';
 import { sourceLine } from '../lib/source';
 
 export const GET: APIRoute = async () => {
@@ -13,6 +13,9 @@ export const GET: APIRoute = async () => {
       project.data.source ? sourceLine(project.data.source) : null,
       project.data.live ? `Live: ${project.data.live}` : null,
       project.data.demo ? `Demo: ${project.data.demo}` : null,
+      project.data.downloads.length || hasInstallSteps(project)
+        ? `Install: /projects/${project.id}`
+        : null,
     ]
       .filter(Boolean)
       .join(' · ');

@@ -26,7 +26,7 @@ NAS snapshots are brilliant when I delete the wrong thing. However, they share t
 
 - **RAID10 keeps the lights on.** The NAS uses four 4 TB [Seagate IronWolf drives](https://www.seagate.com/gb/en/support/internal-hard-drives/nas-drives/ironwolf/). I also run [Btrfs scrubs](https://btrfs.readthedocs.io/en/latest/btrfs-scrub.html). The scrubs confirm that the checksums do more than look impressive.
 - **Snapshots save me from myself.** Read-only snapshots cover the user data and important shared datasets. I keep seven daily, four weekly, and monthly recovery points.
-- **Applications get proper backups.** I check PostgreSQL dumps with `pg_restore --list`. [Irish Rail](/projects#project-irish-rail) gets hourly and daily dumps. [Swim/Uisce](/projects#project-swim-monitor) gets daily database and volume archives. The server also gets a weekly recovery mirror.
+- **Applications get proper backups.** I check PostgreSQL dumps with `pg_restore --list`. [Irish Rail](/projects#project-irish-rail) gets hourly and daily dumps. [BlackFox](/projects#project-blackfox) gets daily database and volume archives. The server also gets a weekly recovery mirror.
 - **B2 is the fire exit.** [Restic](https://restic.net/) encrypts the photo library, database dump, configuration, and checksums. It stores them in [Backblaze B2](https://www.backblaze.com/cloud-storage). Thumbnails and transcodes stay behind because I can regenerate them.
 
 I only count a backup after its checks pass and I can restore real files from it. A progress bar is not evidence.

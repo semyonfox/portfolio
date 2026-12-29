@@ -2,14 +2,14 @@
 title: 'Four swimmers, sixteen states'
 date: '2026-09-23'
 author: 'Semyon Fox'
-description: 'How Uisce chooses a medley relay without enumerating every four-swimmer assignment.'
+description: 'How BlackFox chooses a medley relay without enumerating every four-swimmer assignment.'
 tags: ['Algorithms', 'Dynamic Programming', 'Swimming']
 status: draft
 ---
 
 A medley relay has four jobs: backstroke, breaststroke, butterfly and freestyle. Each needs a different swimmer. Choosing the fastest individual for each stroke can fail immediately if the same swimmer is fastest at two of them.
 
-Uisce needs to find the best assignment from a club roster. It also needs to handle missing times, optional time estimates and mixed teams with exactly two Open and two Female swimmers.
+BlackFox needs to find the best assignment from a club roster. It also needs to handle missing times, optional time estimates and mixed teams with exactly two Open and two Female swimmers.
 
 The objective matters. The generator chooses the fastest available A team, removes those swimmers, then chooses B and C from whoever remains. It does not try to minimise the combined time of every team. A coach who wants balanced teams is asking for a different optimiser.
 

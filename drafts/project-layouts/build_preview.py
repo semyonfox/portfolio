@@ -13,9 +13,9 @@ OUT = Path(__file__).resolve().parent
 PROJECT_DIR = ROOT / 'src/content/projects'
 GAME_DIR = ROOT / 'src/content/games'
 FEATURED = [
-    'oghma-notes', 'swim-monitor', 'between-moves', 'fly-chess',
+    'oghma-notes', 'blackfox', 'between-moves', 'fly-chess',
     'after-midnight', 'network-rush', 'mars-frontier', 'irish-rail',
-    'branchroom', 'tokentelemetry',
+    'branchroom', 'dagda',
 ]
 
 

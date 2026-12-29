@@ -1,6 +1,6 @@
 export const selectedProjectIds = [
   'oghma-notes',
-  'swim-monitor',
+  'blackfox',
   'between-moves',
   'fly-chess',
   'after-midnight',
@@ -8,5 +8,5 @@ export const selectedProjectIds = [
   'mars-frontier',
   'irish-rail',
   'branchroom',
-  'tokentelemetry',
+  'dagda',
 ] as const;
