@@ -4,6 +4,7 @@ description: 'A Go CLI that shows what your AI coding agents use and what it wou
 tags: ['Go', 'SQLite', 'JSONL', 'CLI']
 category: 'personal'
 source: 'https://github.com/semyonfox/dagda'
+live: 'https://dagda.semyon.ie'
 downloads:
   - label: 'Linux x64'
     url: 'https://github.com/semyonfox/dagda/releases/latest/download/dagda_linux_amd64.tar.gz'

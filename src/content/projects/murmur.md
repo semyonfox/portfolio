@@ -4,6 +4,7 @@ description: 'A dictation app for Android with a voice bubble that sits beside y
 tags: ['Kotlin', 'Jetpack Compose', 'Whisper', 'Android']
 category: 'personal'
 source: 'https://github.com/semyonfox/murmur'
+live: 'https://murmur.semyon.ie'
 downloads:
   - label: 'Android APK, on the latest release page'
     url: 'https://github.com/semyonfox/murmur/releases/latest'

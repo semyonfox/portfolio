@@ -4,6 +4,7 @@ description: 'A browser extension that hides endless feeds on the sites you choo
 tags: ['JavaScript', 'Browser Extensions']
 category: 'personal'
 source: 'https://github.com/semyonfox/anti-scroll'
+live: 'https://anti-scroll.semyon.ie'
 order: 9
 ---
 

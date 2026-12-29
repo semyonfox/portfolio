@@ -4,6 +4,7 @@ description: 'A command line tool that finds, checks and runs developer tools fr
 tags: ['Rust', 'CLI', 'Security']
 category: 'personal'
 source: 'https://github.com/semyonfox/nodget'
+live: 'https://nodget.semyon.ie'
 downloads:
   - label: 'Linux, macOS and Windows, on the latest release page'
     url: 'https://github.com/semyonfox/nodget/releases/latest'

@@ -4,6 +4,7 @@ description: 'A unified MCP server combining 12 open-source Canvas LMS integrati
 tags: ['TypeScript', 'MCP', 'Canvas LMS', 'Node.js']
 category: 'personal'
 source: 'https://github.com/semyonfox/canvas-mcp'
+live: 'https://canvas-mcp.semyon.ie'
 order: 9
 ---
 

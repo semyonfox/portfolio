@@ -4,6 +4,7 @@ description: 'A desktop app and command line tool that check a finished film exp
 tags: ['Rust', 'Tauri', 'FFmpeg']
 category: 'personal'
 source: 'https://github.com/semyonfox/preflight'
+live: 'https://preflight.semyon.ie'
 order: 9
 ---
 
