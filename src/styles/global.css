@@ -32,8 +32,8 @@
     scroll-padding-top: 5.5rem;
   }
 
-  /* the sticky header sits inside that padding, so browsers would scroll the page when its links take focus */
-  body > header :is(a, button) {
+  /* the sticky header sits inside that padding, so browsers would scroll the page when links in the bar take focus */
+  body > header > div :is(a, button) {
     scroll-margin-top: -5.5rem;
   }
 
