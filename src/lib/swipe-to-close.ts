@@ -8,8 +8,7 @@ export function swipeToClose(
     id: number;
     from: number;
     moved: number;
-    time: number;
-    speed: number;
+    trail: { moved: number; time: number }[];
   } | null = null;
   const reducedMotion = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,29 +24,31 @@ export function swipeToClose(
       id: event.pointerId,
       from: event.clientY,
       moved: 0,
-      time: event.timeStamp,
-      speed: 0,
+      trail: [{ moved: 0, time: event.timeStamp }],
     };
     sheet.setPointerCapture(event.pointerId);
   };
 
   const move = (event: PointerEvent) => {
     if (event.pointerId !== drag?.id) return;
-    const moved = Math.max(0, event.clientY - drag.from);
-    const elapsed = event.timeStamp - drag.time;
-    if (elapsed > 0) drag.speed = (moved - drag.moved) / elapsed;
-    drag.moved = moved;
-    drag.time = event.timeStamp;
-    sheet.style.transform = `translateY(${moved}px)`;
+    drag.moved = Math.max(0, event.clientY - drag.from);
+    drag.trail.push({ moved: drag.moved, time: event.timeStamp });
+    sheet.style.transform = `translateY(${drag.moved}px)`;
   };
 
   const end = (event: PointerEvent) => {
     if (event.pointerId !== drag?.id) return;
-    const { moved, speed, time } = drag;
+    const { moved, trail } = drag;
     drag = null;
     sheet.style.transform = '';
     if (!moved) return;
-    const flicked = moved > 24 && speed > 0.5 && event.timeStamp - time < 80;
+    const before =
+      trail.filter((point) => event.timeStamp - point.time >= 100).at(-1) ??
+      trail[0];
+    const flicked =
+      before !== undefined &&
+      moved > 24 &&
+      moved - before.moved > 0.3 * (event.timeStamp - before.time);
     const closing =
       event.type === 'pointerup' &&
       (flicked || moved > Math.min(120, sheet.offsetHeight * 0.3));
@@ -75,14 +76,21 @@ export function swipeToClose(
     }
   };
 
+  // without this chrome sees a flick here as a scroll it wasn't allowed, and drops the next tap
+  const hold = (event: TouchEvent) => {
+    if (drag) event.preventDefault();
+  };
+
   sheet.addEventListener('pointerdown', start);
   sheet.addEventListener('pointermove', move);
   sheet.addEventListener('pointerup', end);
   sheet.addEventListener('pointercancel', end);
+  sheet.addEventListener('touchmove', hold, { passive: false });
   return () => {
     sheet.removeEventListener('pointerdown', start);
     sheet.removeEventListener('pointermove', move);
     sheet.removeEventListener('pointerup', end);
     sheet.removeEventListener('pointercancel', end);
+    sheet.removeEventListener('touchmove', hold);
   };
 }
