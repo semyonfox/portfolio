@@ -4,6 +4,9 @@ description: 'A job queue for the machines you own. Heavy commands wait until th
 tags: ['Linux', 'systemd', 'SSH', 'CLI']
 category: 'personal'
 live: 'https://stevedore.semyon.ie'
+downloads:
+  - label: 'Linux, on the latest release page'
+    url: 'https://github.com/semyonfox/stevedore/releases/latest'
 order: 9
 ---
 
@@ -11,4 +14,4 @@ Put `stevedore run` in front of a build or test suite and it starts when the mac
 
 A job can also leave for another machine if that would finish it sooner. The output, exit code and Ctrl-C work as if it ran here. Secret files such as `.env` are never copied, though that check goes by file name.
 
-It isn't released yet, so there is nothing to download. The site has a queue you can play with.
+It runs on Linux and is free under the MIT licence. The install command is on [its site](https://stevedore.semyon.ie), which also has a queue you can play with.
