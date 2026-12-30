@@ -11,7 +11,7 @@ downloads:
 order: 9
 ---
 
-Nodget, previously called GitX, is for coding agents and the people who decide what they may run. An agent plans a run without executing anything. A person approves the exact files once, and after that the same files start with no question and no network.
+Nodget, previously called GitX, is for coding agents and the people who decide what they may run. An agent checks a tool before running anything. It can say yes itself to an ordinary one, for the project it is working in. Anything odd, such as a lookalike name, a brand new package or an install script, waits for a person, who says yes once.
 
 It is early, and commands may change before 1.0. Automated checks pass on Linux, macOS and Windows, but most hands-on use has been on Linux.
 
