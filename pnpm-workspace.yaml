@@ -3,3 +3,6 @@ catalog:
   vite-plus: 1.12.0
 overrides:
   vite: 'catalog:'
+  # svgo and node-html-parser still ask for releases with open security notices
+  css-select: ^7.0.0
+  css-what: ^8.1.0
